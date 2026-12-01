@@ -9,7 +9,7 @@ Podporuje:
 - Metody **GET** a **POST**
 - Formáty odpovědí: **HTML, JSON, TXT**
 - Použití viz:
-    - v Pythonu (implementace frontendu): [https://github.com/ufal/edupo/blob/main/frontend/app.py](https://github.com/ufal/edupo/blob/main/frontend/app.py)
+    - v TypeScriptu (implementace frontendu): [https://github.com/ufal/edupo/blob/main/frontend/src/services/api/http-client.ts](https://github.com/ufal/edupo/blob/main/frontend/src/services/api/http-client.ts)
     - v Pythonu (několik ukázek použití) [https://github.com/ufal/edupo/blob/main/scripts/rest\_api\_test.py](https://github.com/ufal/edupo/blob/main/scripts/rest_api_test.py)   
     - přes curl: [https://github.com/ufal/edupo/blob/main/scripts/rest\_api\_test.sh](https://github.com/ufal/edupo/blob/main/scripts/rest_api_test.sh)     
 

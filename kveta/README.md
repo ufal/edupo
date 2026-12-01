@@ -5,7 +5,7 @@
 - detekce rýmů a reduplikantů
 - určení počtu slabik, přízvuků, metra, ...
 
-`pip install -r requirements.txt`
+`pip install -r ../requirements.txt` (společné závislosti celého projektu, spouštět z adresáře `kveta/`)
 
 ## Automatická anotace básně v plaintextu:
 `kveta.py basen.txt basen.json`

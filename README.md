@@ -9,6 +9,41 @@ EduPo: Generování české poezie v edukačním a multimediálním prostředí
 - [JSON format doc](docs/json_doc.md) (in Czech)
 - [JSON format doc in English](docs/json_doc_en.md) (automatically translated)
 - [JSON format example](docs/json_doc.json)
+- [deployment](deploy/README.md) (systemd services on the production server)
+
+## repository structure
+
+- [`backend/`](backend): Flask REST API (`app.py`), with poem generation (`gen.py`) and poem analysis (`analyze.py`) running as separate ZMQ workers
+- [`kveta/`](kveta/README.md): Květa, automatic annotation of Czech poetry (morphology, phonetics, rhyme, metre...)
+- frontends:
+    - [`frontend/`](frontend): current web frontend (v3, Next.js)
+    - [`frontend-v2/`](frontend-v2): previous version of the web frontend
+    - [`frontend-lite/`](frontend-lite/README.md): "Namíchej si báseň", a playful lightweight frontend (Vite); also in an English ([`frontend-lite-en/`](frontend-lite-en/README.md)) and a Serbian ([`frontend-lite-sr/`](frontend-lite-sr/README.md)) variant
+- [`wolker/`](wolker/README.md): separate web application with a Wolker chatbot, poem-based generation, image generation and a gallery
+- [`scripts/`](scripts): various data processing scripts; model training is in [`scripts/finetuning/`](scripts/finetuning)
+- [`evaluation/`](evaluation): evaluation of poems, including annotations
+- [`deploy/`](deploy/README.md): systemd units and launchers for the production server
+- [`docs/`](docs): API and data format documentation
+
+## running the backend locally
+
+```bash
+pip install -r requirements.txt
+cd backend
+./app_debug.sh
+```
+
+This starts the analysis worker (port 5013), the generator (port 5012) and Flask in debug mode.
+
+The backend expects its data (the poem database, the model, API keys and passwords) in `/net/projects/EduPo/data/`, which is not part of this repository. The model path is set in [`backend/gen_modely/gen_v4.py`](backend/gen_modely/gen_v4.py).
+
+To run the generator on its own, without the API (from `backend/`):
+
+```bash
+python3 gen.py new --16bit
+```
+
+For production, see [deploy/README.md](deploy/README.md).
 
 ## trained poetry models
 
