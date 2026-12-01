@@ -13,9 +13,11 @@ EduPo: Generování české poezie v edukačním a multimediálním prostředí
 ## trained poetry models
 
 We publish all models on HuggingFace:
-- basic model: [jinymusim/gpt-czech-poet](https://huggingface.co/jinymusim/gpt-czech-poet)
-- newer model: [tomasmcz/edupo_v0.5](https://huggingface.co/tomasmcz/edupo_v0.5)
-- for other development models see various gpt-czech-poet [jinymusim](https://huggingface.co/jinymusim)
+- final model: [tomasmcz/Llama_edupo_v1.0](https://huggingface.co/tomasmcz/Llama_edupo_v1.0)
+- other models
+    - basic model (1st generation): [jinymusim/gpt-czech-poet](https://huggingface.co/jinymusim/gpt-czech-poet)
+    - preliminary advanced model (2nd generation): [tomasmcz/edupo_v0.5](https://huggingface.co/tomasmcz/edupo_v0.5)
+    - other development models: various gpt-czech-poet models at [jinymusim](https://huggingface.co/jinymusim)
 
 ## maintainers
 - ptakopysk (Rudolf Rosa): the head of the team
