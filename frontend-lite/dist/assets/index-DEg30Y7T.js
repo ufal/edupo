@@ -23,6 +23,19 @@
         </div>
     </div>                
 
+    <div id="epl_footer">
+        <a id="epl_footer_tacr" href="https://www.tacr.cz/" target="_blank" rel="noopener"><img src="assets/logo-tacr.svg" alt="TA ČR" draggable="false"></a>
+        <div id="epl_footer_content">
+            <div id="epl_footer_text">Tento projekt je spolufinancován se státní podporou Technologické agentury ČR v&nbsp;rámci Programu SIGMA&nbsp;DC3.</div>
+            <div id="epl_footer_partners">
+                <img src="assets/logo-uk.svg" alt="Univerzita Karlova" draggable="false">
+                <img src="assets/logo-ucl.svg" alt="Ústav pro českou literaturu AV ČR" draggable="false">
+                <img src="assets/logo-vsvu.svg" alt="Vysoká škola výtvarných umení v Bratislave" draggable="false">
+                <span id="epl_footer_url">edupo.cz</span>
+            </div>
+        </div>
+    </div>
+
     <div id="epl_result_modal">
         <div id="epl_result_panel">
             <div id="epl_result"></div>        
