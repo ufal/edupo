@@ -36,3 +36,6 @@ Both settings.json and styles.css are editable in **./dist** after build without
 
 ## Requirements
 The code has only few dependencies (TypeScript, Vite) and is built using a custom framework called [Fria (Framework for Real-time Interactive Applications)](./src/fria/). This framework is included directly in the codebase rather than as a dependency package because it has not been published yet.
+
+## Acknowledgement
+Funded by the EduPo grant (TQ01000153 Generating Czech poetry in an educative and multimedia environment), which is co-financed from the state budget by the Technology agency of the Czech Republic under the SIGMA DC3 Programme.
