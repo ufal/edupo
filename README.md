@@ -62,3 +62,7 @@ We publish all models on HuggingFace:
 - jinymusim (Michal Chudoba): former junior team member (generation)
 - stepankovab (Barbora Štěpánková): junior team member (analysis)
 - jarda-edupo: a virtual shared user 
+
+## acknowledgement
+Funded by the EduPo grant (TQ01000153 Generating Czech poetry in an educative and multimedia environment), which is co-financed from the state budget by the Technology agency of the Czech Republic under the SIGMA DC3 Programme.
+
