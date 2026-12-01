@@ -11,6 +11,7 @@
   --modalbg: #6e2b9f;
   --popupbg: #ffffff;
   --radius: 24px;
+  --footer-height: max(9vh, 80px);
   font-family: "Inria Sans", Helvetica, Arial, sans-serif;  
   font-weight: 400;
   
@@ -131,7 +132,7 @@ LAYOUT ELEMENTS
     position:absolute;
     top:0;
     left:0;
-    bottom:10vh;
+    bottom:calc(var(--footer-height) + 7vh);
     right:0;
     display:flex;
     flex-direction: column;
@@ -140,11 +141,74 @@ LAYOUT ELEMENTS
   }
     #epl_jar
     {
-      height:44vh;
-      width:35vh;  
+      height:calc(47vh - var(--footer-height));
+      width:calc((47vh - var(--footer-height)) * 0.795);
       max-width: 95vw;
       max-height: 125vw;
       position:relative;
+    }
+
+  #epl_footer
+  {
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:var(--footer-height);
+    padding:0 12px;
+    display:flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap:12px;
+    background-color: var(--headerbg);
+    color:var(--text-light);
+  }
+    /* TA CR graphic manual: white logo on red, at least 10 mm (38px) high,
+       clear space around it = height of the letter A (1/4 of the logo) */
+    #epl_footer_tacr
+    {
+      --tacr-size: max(5vh, 38px);
+      flex:none;
+      padding:calc(var(--tacr-size) / 4);
+      background-color: #f03741;
+      line-height:0;
+    }
+    #epl_footer_tacr img
+    {
+      width:var(--tacr-size);
+      height:var(--tacr-size);
+    }
+    #epl_footer_content
+    {
+      display:flex;
+      flex-direction: column;
+      gap:6px;
+      min-width:0;
+    }
+    #epl_footer_text
+    {
+      font-size:max(1.2vh, 10px);
+      line-height:1.25;
+      text-align: left;
+    }
+    #epl_footer_partners
+    {
+      display:flex;
+      flex-direction: row;
+      align-items: center;
+      gap:14px;
+    }
+    #epl_footer_partners img
+    {
+      height:max(3.4vh, 30px);
+      width:auto;
+    }
+    #epl_footer_url
+    {
+      font-size:max(1.8vh, 13px);
+      font-weight: 700;
+      white-space: nowrap;
     }
 
 /** VISUAL COMPONENTS */
@@ -187,7 +251,7 @@ LAYOUT ELEMENTS
 #epl_btn_generate
 {
   position:fixed;
-  bottom:2vh;
+  bottom:calc(var(--footer-height) + 1vh);
   left:50%;
   transform:translate(-50%,0);
   z-index:200;
@@ -201,7 +265,7 @@ LAYOUT ELEMENTS
 #epl_btn_reset
 {
   position:fixed;
-  bottom:2vh;
+  bottom:calc(var(--footer-height) + 1vh);
   left:2vh;
   width:4vh;
   height:4vh;
@@ -377,9 +441,50 @@ LAYOUT ELEMENTS
   to {opacity: 1}
 }
 
+/** NARROW PHONES **/
+
+@media (max-width: 380px) {
+  #epl_footer_partners
+  {
+    gap:8px;
+  }
+  #epl_footer_partners img
+  {
+    height:24px;
+  }
+}
+
 /** LANDSCAPE MODE **/
 
 @media (min-aspect-ratio: 16/10) {
+  :root
+  {
+    --footer-height: max(9vh, 64px);
+  }
+  #epl_footer
+  {
+    gap:2vw;
+  }
+  #epl_footer_content
+  {
+    flex-direction: row;
+    align-items: center;
+    gap:4vw;
+  }
+  #epl_footer_text
+  {
+    font-size:max(1.6vh, 10px);
+    max-width:34em;
+  }
+  #epl_footer_partners
+  {
+    flex:none;
+    gap:2vw;
+  }
+  #epl_footer_partners img
+  {
+    height:max(5vh, 32px);
+  }
   #epl_ingredients
   {
     width:50vw;
@@ -398,12 +503,12 @@ LAYOUT ELEMENTS
     width:40vw;
     height:30vw;
     max-width:none;
-    max-height:none;    
+    max-height:calc(74vh - var(--footer-height));
   }
   #epl_drag_container
   {    
     top:8vh;
-    bottom:0;
+    bottom:var(--footer-height);
     flex-direction:row;
   }
   #epl_jar_wrapper
@@ -419,8 +524,8 @@ LAYOUT ELEMENTS
   {
     width:35vw;
     height:44vw;
-    max-width:60vh;
-    max-height:75vh;    
+    max-width:calc((84vh - var(--footer-height)) * 0.8);
+    max-height:calc(84vh - var(--footer-height));
   }
   .epl_bubble
   {
