@@ -372,7 +372,9 @@ def poem_preview(poemfile):
                 title = ''
             preview = f"{title}: {first}" if title else first
         except Exception as e:
-            app.logger.warning(f"Cannot read preview of {poemfile}: {e}")
+            app.logger.warning(
+                "Cannot read preview [poemid=%s]: %s",
+                os.path.splitext(poemfile)[0], e)
             preview = ''
         _poem_previews[poemfile] = preview
     return _poem_previews[poemfile]
@@ -393,6 +395,9 @@ def get_poem_by_id(poemid=None, random_if_no_id=False):
     if poemid == 'RANDOMGEN':
         poemids = listgen()
         poemid = random.choice(poemids)
+
+    if has_request_context():
+        g.poemid = poemid
 
     # check if path is allowed (do not allow traversing parent dirs)
     requested = os.path.abspath(f"{POEMFILES}/{poemid}")
@@ -415,7 +420,8 @@ def get_poem_by_id(poemid=None, random_if_no_id=False):
         result = dict(result)
         # always analyze for KCV, never for KSP
         if result['id'] < 100000:
-            result['body'] = analyze_zmq({'body': result['body']})['body']
+            result['body'] = analyze_zmq(
+                {'body': result['body']}, poemid=result['id'])['body']
         # TODO this would be good but get_measures does not work for CCV data
         # result['measures'] = get_measures_from_analyzed_poem(result['body'])
         data = show_poem_html.show(result)
@@ -449,6 +455,9 @@ def store(data, write_file=True):
     else:
         poemid = text2id(data['plaintext'])
         data['id'] = poemid
+
+    if has_request_context():
+        g.poemid = poemid
 
     if write_file:
         with open(f'static/poemfiles/{poemid}.json', 'w') as outfile:
@@ -534,9 +543,10 @@ def _get_zmq_context():
         _zmq_context = zmq.Context()
     return _zmq_context
 
-def analyze_zmq(request):
+def analyze_zmq(request, poemid=None):
     """Send one analysis request to the analyze.py worker and return its
     reply dict. See analyze.analyze_poem for the request/reply keys.
+    poemid identifies the poem in error logs, separately from the request id.
     Raises ExceptionAnalysisFailed on worker error or timeout."""
     request = dict(request)
     request.setdefault('id', getattr(g, 'request_id', None) if has_request_context() else None)
@@ -554,7 +564,9 @@ def analyze_zmq(request):
     finally:
         socket.close()
     if 'error' in reply:
-        app.logger.error(f"analysis worker error: {reply['error']}")
+        app.logger.error(
+            "Analysis worker error [poemid=%s]: %s",
+            poemid if poemid is not None else '-', reply['error'])
         raise ExceptionAnalysisFailed("analysis worker failed: " + reply['error'].strip().splitlines()[-1])
     return reply
 
@@ -605,23 +617,32 @@ def generuj_poem(params):
             raw_output, clean_verses, author_name, title = generate_poem_with_openai(params, model=params['modelspec'])
         else:
             raw_output, clean_verses, author_name, title = gen_zmq(params)
-        app.logger.info(f"Generated poem {clean_verses}")
+        plaintext = "\n".join(clean_verses)
+        poemid = text2id(plaintext)
+        if has_request_context():
+            g.poemid = poemid
+        app.logger.info("Generated poem [poemid=%s]: %s", poemid, clean_verses)
 
         # get_measures (MorphoDiTa unk-ratio + a Gemini meaning call) only drives the
         # retry loop; with a single try it cannot change the output, so skip it. This
         # also spares cached frontends an extra OpenRouter dependency per generation.
         if params['max_tries'] > 1:
-            app.logger.info("Calling get_measures")
-            plaintext = "\n".join(clean_verses)
-            measures = analyze_zmq({'text': plaintext, 'fast': True})['measures']
+            app.logger.info("Calling get_measures [poemid=%s]", poemid)
+            measures = analyze_zmq(
+                {'text': plaintext, 'fast': True}, poemid=poemid)['measures']
             measures['chatgpt_meaning'] = measure_meaning(plaintext)
-            app.logger.info(f"Got measures: {measures}")
+            app.logger.info("Got measures [poemid=%s]: %s", poemid, measures)
             if measures['chatgpt_meaning'] >= params['min_meaning'] and measures['unknown_words'] <= params['max_unk']:
-                app.logger.info(f"GOOD: meaning {measures['chatgpt_meaning']}, unk {measures['unknown_words']}")
+                app.logger.info(
+                    "GOOD [poemid=%s]: meaning %s, unk %s",
+                    poemid, measures['chatgpt_meaning'], measures['unknown_words'])
                 found = True
             else:
-                app.logger.info(f"BAD: meaning {measures['chatgpt_meaning']}, unk {measures['unknown_words']}")
-                results.append([measures, raw_output, clean_verses, author_name, title])
+                app.logger.info(
+                    "BAD [poemid=%s]: meaning %s, unk %s",
+                    poemid, measures['chatgpt_meaning'], measures['unknown_words'])
+                results.append([
+                    measures, raw_output, clean_verses, author_name, title, poemid])
                 try_no += 1
         else:
             found = True
@@ -632,14 +653,15 @@ def generuj_poem(params):
             results,
             key=lambda x: (x[0]["chatgpt_meaning"], -x[0]["unknown_words"])
         )
-        _, raw_output, clean_verses, author_name, title = best
-        app.logger.info(f"Choosing poem {clean_verses}")
+        _, raw_output, clean_verses, author_name, title, poemid = best
+        app.logger.info("Choosing poem [poemid=%s]: %s", poemid, clean_verses)
 
     # sets must be lists now
     params['anaphors'] = list(params['anaphors'])
     params['epanastrophes'] = list(params['epanastrophes'])
 
     data = {
+            'id': poemid,
             'geninput': params,
             'plaintext': "\n".join(clean_verses),
             'rawtext': raw_output,
@@ -749,13 +771,11 @@ def call_regenerate_line():
     data = get_poem_by_id(poemid)
     plaintext = poem2text_with_header(data, includeid=False)
     
-    app.logger.info(f"REGENERATE LINE in poem {poemid}: {badline}")
+    app.logger.info("REGENERATE LINE [poemid=%s]: %s", data['id'], badline)
 
     system = "You are a Czech professional poet and post-editor. You can improve existing poems by suggesting better lines that fit well the existing poem."
     prompt = f"I will ask you to improve a Czech poem by replacing the following old line with a new line that is better, makes more sense, and fits well the theme as well as the format of the poem. It should keep the metre and rhyming according to the original poem. This is the old line to be replaced:\n{badline}\n\nHere is the full text of the Czech poem:\n\n{plaintext}\n\nTry to improve the poem by suggesting a better line instead of the following old line:\n{badline}\n\nThe new line should fit nicely the theme and format of the poem. It should keep the metre and rhyming of the old line if the old line rhymes well within the poem. The ending of the new line should thus be similar to how the old line ends, the new line should rhyme with the old line. Write only the new line to use instead of the old line, do not write anything else.\nNew line to use instead of the old line:\n"
     newline = generate_with_openai_simple(prompt, system)
-
-    app.logger.info(f"REGENERATED LINE: {newline}")
 
     # copy but replace the badline with newline
     newdata = {
@@ -766,6 +786,9 @@ def call_regenerate_line():
             'author_name': data['author_name'],
             }
     store(newdata)
+    app.logger.info(
+        "REGENERATED LINE [poemid=%s] source_poemid=%s: %s",
+        newdata['id'], data['id'], newline)
     
     return return_accepted_type_for_poemid(newdata)
  
@@ -1024,13 +1047,16 @@ def call_analyze():
         # or within get_poem_by_id()
         pass
     else:
+        if 'id' not in data:
+            data['id'] = text2id(data['plaintext'])
+        g.poemid = data['id']
         request = {'text': data['plaintext'], 'measures': True, 'full': full}
         if 'geninput' in data:
             # is generated: pass the requested scheme/metre as hints
             for key in ('rhyme_scheme', 'metre'):
                 if data['geninput'].get(key, ''):
                     request[key] = data['geninput'][key]
-        result = analyze_zmq(request)
+        result = analyze_zmq(request, poemid=data['id'])
         data['body'] = result['body']
         data['measures'] = result['measures']
         # the LLM meaning score is made here, not in the worker
@@ -1092,7 +1118,9 @@ def guessmood(data):
     
     mood = generate_with_openai_simple(before+poem2text(data)+after, system)
     if mood not in ['veselá', 'smutná', 'žádná']:
-        app.logger.warning(f'Nepovolená nálada u {basne}: {mood}')
+        app.logger.warning(
+            'Nepovolená nálada [poemid=%s] u %s: %s',
+            data.get('id', '-'), basne, mood)
         mood = 'žádná'
     
     return mood
@@ -1890,20 +1918,28 @@ def call_like_count():
 
 @app.errorhandler(ExceptionPoemInvalid)
 def handle_exception(e):
-    app.logger.exception('EXCEPTION')
+    app.logger.exception(
+        'Invalid poem [poemid=%s]',
+        getattr(g, 'poemid', None) or get_post_arg('poemid') or '-')
     return return_error("Báseň nemá správný formát, např. neobsahuje žádný text.", e, 422)
 
 @app.errorhandler(ExceptionPoemDoesNotExist)
 def handle_exception(e):
-    app.logger.exception('EXCEPTION')
+    app.logger.exception(
+        'Poem not found [poemid=%s]',
+        getattr(g, 'poemid', None) or get_post_arg('poemid') or '-')
     return return_error("Požadovaná báseň neexistuje.", e, 404)
 
 @app.errorhandler(ExceptionAnalysisFailed)
 def handle_exception(e):
-    app.logger.exception('EXCEPTION')
+    app.logger.exception(
+        'Analysis failed [poemid=%s]',
+        getattr(g, 'poemid', None) or get_post_arg('poemid') or '-')
     return return_error("Analýza básně selhala. Můžete to zkusit znova.", e, 503)
 
 @app.errorhandler(Exception)
 def handle_exception(e):
-    app.logger.exception('EXCEPTION')
+    app.logger.exception(
+        'Request failed [poemid=%s]',
+        getattr(g, 'poemid', None) or get_post_arg('poemid') or '-')
     return return_error("Došlo k chybě. Můžete to zkusit znova.", e)
