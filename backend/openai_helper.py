@@ -24,7 +24,8 @@ KEY_PATH = '/net/projects/EduPo/data/apikey.txt'
 # OpenRouter key
 OR_KEY_PATH = '/net/projects/EduPo/data/apikey_or.txt'
 
-def generate_with_openai(messages, model="gpt-4o-mini", max_tokens=500, temperature=0):
+def generate_with_openai(messages, model="gpt-4o-mini", max_tokens=500, temperature=0,
+                         *, timeout=None, max_retries=None):
     # OPENAI or OPENROUTER?
     # OPENROUTER model name always has '/' in it
     use_or = '/' in model
@@ -39,11 +40,17 @@ def generate_with_openai(messages, model="gpt-4o-mini", max_tokens=500, temperat
     key_path = OR_KEY_PATH if use_or else KEY_PATH
     with open(key_path) as infile:
         apikey = infile.read().rstrip()
+    client_options = {}
+    if timeout is not None:
+        client_options['timeout'] = timeout
+    if max_retries is not None:
+        client_options['max_retries'] = max_retries
     try:
         if use_or:
-            client = OpenAI(api_key=apikey, base_url="https://openrouter.ai/api/v1")
+            client = OpenAI(api_key=apikey, base_url="https://openrouter.ai/api/v1",
+                            **client_options)
         else:
-            client = OpenAI(api_key=apikey)
+            client = OpenAI(api_key=apikey, **client_options)
     except:
         logging.exception("EXCEPTION Neúspěšná inicializace OpenAI.")
 

@@ -29,6 +29,7 @@ from data_types import GenerationParameters
 
 import poem_cache
 from password_auth import PasswordAuth
+from input_filter import filter_generation_input
 
 app = Flask(__name__)
 CORS(app)  # Povolit CORS pro všechny endpointy
@@ -639,6 +640,14 @@ def generuj_poem(params):
             key: value for key, value in params.items()
             if key not in ('examples', 'example_poems')
         }
+    # Keep the original title/motives in geninput for display; both generation
+    # backends receive the same checked copy, once per poem (not per retry).
+    generation_params = dict(params)
+    generation_params.update(filter_generation_input(
+        params.get('title', ''), params.get('motives', []),
+        model=resolve_modelspec('fast')))
+    generation_params['motives'] = [
+        motive for motive in generation_params['motives'] if motive.strip()]
     try_no = 1
     results = []
     found = False
@@ -647,9 +656,10 @@ def generuj_poem(params):
         app.logger.info(geninput)
         if is_instruct_model(params['modelspec']):
             # an instruction-following model served by OpenAI or OpenRouter
-            raw_output, clean_verses, author_name, title = generate_poem_with_openai(params, model=params['modelspec'])
+            raw_output, clean_verses, author_name, title = generate_poem_with_openai(
+                generation_params, model=params['modelspec'])
         else:
-            raw_output, clean_verses, author_name, title = gen_zmq(params)
+            raw_output, clean_verses, author_name, title = gen_zmq(generation_params)
         plaintext = "\n".join(clean_verses)
         poemid = text2id(plaintext)
         if has_request_context():
