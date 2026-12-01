@@ -4,6 +4,7 @@
       "precise_identifier": "new",
       "generic_identifier": "EduPo",
       "human_readable_identifier": "EduPo model",
+      "generation_mode": "completion",
       "default": false,
       "fallback": false
     },
@@ -11,6 +12,7 @@
       "precise_identifier": "google/gemini-3.5-flash",
       "generic_identifier": "good",
       "human_readable_identifier": "lepší komerční model",
+      "generation_mode": "instruct",
       "default": true,
       "fallback": false
     },
@@ -18,6 +20,7 @@
       "precise_identifier": "google/gemini-3.1-flash-lite",
       "generic_identifier": "fast",
       "human_readable_identifier": "rychlejší komerční model",
+      "generation_mode": "instruct",
       "default": false,
       "fallback": true
     }

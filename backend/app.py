@@ -39,7 +39,7 @@ with open(MODELS_FILE, encoding='utf-8') as models_file:
     MODELS_CONFIG = json.load(models_file)
 
 MODELS_BY_IDENTIFIER = {
-    alias: model['precise_identifier']
+    alias: model
     for model in MODELS_CONFIG['models']
     for alias in (model['precise_identifier'], model['generic_identifier'])
 }
@@ -55,7 +55,7 @@ def resolve_modelspec(modelspec):
     """Translate an allowed exact or generic model id to its exact id."""
     resolved = MODELS_BY_IDENTIFIER.get(modelspec)
     if resolved is not None:
-        return resolved
+        return resolved['precise_identifier']
     app.logger.warning(
         "Unknown modelspec %r; using fallback model %s", modelspec, FALLBACK_MODEL)
     return FALLBACK_MODEL
@@ -277,12 +277,33 @@ def redirect_for_poemid(poemid):
     # (see PrefixFromHostMiddleware), so no manual prefixing here.
     return redirect(url_for('call_show', poemid=poemid))
 
+def public_poem_data(data):
+    """Keep reference poem texts out of responses and stored poem files."""
+    data = dict(data)
+    if isinstance(data.get('geninput'), dict):
+        # Legacy rawtext embeds the full system prompt, including examples.
+        if data['geninput'].get('examples') and 'rawtext' in data:
+            _, separator, output = data['rawtext'].partition('\n\nUser prompt:')
+            if separator:
+                data['rawtext'] = (
+                    'System prompt: [Reference poem texts omitted]'
+                    + separator + output)
+            else:
+                data.pop('rawtext')
+        data['geninput'] = {
+            key: value for key, value in data['geninput'].items()
+            if key != 'examples'
+        }
+    return data
+
 def return_accepted_type_for_poemid(data, html_template=None):
     """redirect for html unless html_template, poem2text_with_header for text"""
     
     if not 'id' in data:
         raise ExceptionPoemInvalid('id must be specified in data')
 
+    # Also sanitize older poem files and cache entries containing examples.
+    data = public_poem_data(data)
     return_type = get_accepted_type()
     if return_type == 'html':
         if html_template:
@@ -461,7 +482,7 @@ def store(data, write_file=True):
 
     if write_file:
         with open(f'static/poemfiles/{poemid}.json', 'w') as outfile:
-            json.dump(data, outfile, ensure_ascii=False, indent=4)
+            json.dump(public_poem_data(data), outfile, ensure_ascii=False, indent=4)
 
     return poemid
 
@@ -525,6 +546,12 @@ import zmq
 # retired 'mc' and 'tm' models (still sent by older frontends) map to it.
 LOCAL_MODELSPECS = {'new': 'new', 'mc': 'new', 'tm': 'new'}
 
+def is_instruct_model(modelspec):
+    """Whether the model generates from instructions rather than a continuation."""
+    return (
+        MODELS_BY_IDENTIFIER[resolve_modelspec(modelspec)]['generation_mode']
+        == 'instruct')
+
 def gen_zmq(params):
     context = zmq.Context()
     socket = context.socket(zmq.REQ)
@@ -575,7 +602,7 @@ def set_params_for_form(params):
     if params['form'] == 'sonet':
         params['max_strophes'] = 4
         params['verses_count'] = [4,4,3,3]
-        if params['modelspec'] not in LOCAL_MODELSPECS:
+        if is_instruct_model(params['modelspec']):
             # the local model knows the sonnet form (form "Sonet") and picks
             # the rhyme scheme itself
             params['rhyme_scheme'] = 'ABBA CDDC EFG EFG'
@@ -606,14 +633,20 @@ def generuj_poem(params):
     frontends the poemfile write is skipped (the share link is not exposed for now).
     Request-independent, so it is safe to call from a background thread (poem_cache
     regeneration). Returns the data dict."""
+    # Do not forward examples to the local generator, including on cache regen.
+    if not is_instruct_model(params['modelspec']):
+        params = {
+            key: value for key, value in params.items()
+            if key not in ('examples', 'example_poems')
+        }
     try_no = 1
     results = []
     found = False
     while try_no <= params['max_tries'] and not found:
         geninput = (f"Generate poem (try {try_no}) with parameters: {params}")
         app.logger.info(geninput)
-        if 'gpt' in params['modelspec'] or '/' in params['modelspec']:
-            # a GPT model or an OpenRouter model
+        if is_instruct_model(params['modelspec']):
+            # an instruction-following model served by OpenAI or OpenRouter
             raw_output, clean_verses, author_name, title = generate_poem_with_openai(params, model=params['modelspec'])
         else:
             raw_output, clean_verses, author_name, title = gen_zmq(params)
@@ -660,14 +693,14 @@ def generuj_poem(params):
     params['anaphors'] = list(params['anaphors'])
     params['epanastrophes'] = list(params['epanastrophes'])
 
-    data = {
+    data = public_poem_data({
             'id': poemid,
             'geninput': params,
             'plaintext': "\n".join(clean_verses),
             'rawtext': raw_output,
             'title': title,
             'author_name': f"{author_name} [vygenerováno]",
-            }
+            })
     # cached frontends don't need a poemfile (share link hidden); still assign the id
     store(data, write_file=params.get('frontend') not in CACHED_FRONTENDS)
 
@@ -699,7 +732,7 @@ def call_generuj():
     params['syllables_count'] = get_post_arg('syllables_count', '0', True)
     if params['syllables_count'] not in ('short', 'long'):
         params['syllables_count'] = int_or_intlist(params['syllables_count'])
-    elif params['modelspec'] in LOCAL_MODELSPECS:
+    elif not is_instruct_model(params['modelspec']):
         params['syllables_count'] = verselength2syllcount[params['syllables_count']]
     
     params['metre'] = get_post_arg('metre')
@@ -734,11 +767,11 @@ def call_generuj():
         with open('nouns.txt') as nouns:
             params['random_word'] = random.choice(nouns.readlines()).rstrip('\n')
 
-    # gather examples if author style is specified
-    if params.get('author_name'):
+    # Only instruct model prompts use reference poems for the author style.
+    if params.get('author_name') and is_instruct_model(params['modelspec']):
         NUM_EXAMPLES = 5
         db = get_db()
-        select = 'SELECT poems.title, poems.body FROM poems, books WHERE poems.author=? AND books.id=poems.book_id'
+        select = 'SELECT poems.id, poems.title, poems.body FROM poems, books WHERE poems.author=? AND books.id=poems.book_id'
         if params['collection_style']:
             sql = select + ' AND books.title=?'
             poems = db.execute(sql, (params['author_name'],params['collection_style'])).fetchall()
@@ -748,12 +781,17 @@ def call_generuj():
             sql = select + f' AND books.title IN ({placeholders})'
             poems = db.execute(sql, (params['author_name'],*collections)).fetchall()
         else:
-            sql = 'SELECT title, body FROM poems WHERE author=?'
+            sql = 'SELECT id, title, body FROM poems WHERE author=?'
             poems = db.execute(sql, (params['author_name'],)).fetchall()
         
+        selected_poems = random.sample(poems, min(NUM_EXAMPLES, len(poems)))
         params['examples'] = [
             f"{poem['title']}\n\n{poem2text(poem)}"
-            for poem in random.sample(poems, min(NUM_EXAMPLES, len(poems)))
+            for poem in selected_poems
+        ]
+        params['example_poems'] = [
+            {'title': poem['title'], 'poemid': poem['id']}
+            for poem in selected_poems
         ]
 
     if params['frontend'] in CACHED_FRONTENDS:

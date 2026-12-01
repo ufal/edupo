@@ -341,7 +341,10 @@ def generate_poem_with_openai(params, model="gpt-4o-mini"):
     else:
         clean_verses = []
     
-    raw_output = f"System prompt: {system}\n\nUser prompt: {prompt}\n\nGenerated output:\n\n{output}"
+    # raw_output is stored and returned to users; reference poems stay private.
+    public_system = (
+        '[Reference poem texts omitted]' if params['examples'] else system)
+    raw_output = f"System prompt: {public_system}\n\nUser prompt: {prompt}\n\nGenerated output:\n\n{output}"
 
     return raw_output, clean_verses, author_name, title.strip()
 
