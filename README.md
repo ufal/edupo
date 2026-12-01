@@ -16,7 +16,7 @@ EduPo: Generování české poezie v edukačním a multimediálním prostředí
 - [`backend/`](backend): Flask REST API (`app.py`), with poem generation (`gen.py`) and poem analysis (`analyze.py`) running as separate ZMQ workers
 - [`kveta/`](kveta/README.md): Květa, automatic annotation of Czech poetry (morphology, phonetics, rhyme, metre...)
 - frontends:
-    - [`frontend/`](frontend): current web frontend (v3, Next.js)
+    - [`frontend/`](frontend/README.md): current web frontend (v3, Next.js)
     - [`frontend-v2/`](frontend-v2): previous version of the web frontend
     - [`frontend-lite/`](frontend-lite/README.md): "Namíchej si báseň", a playful lightweight frontend (Vite); also in an English ([`frontend-lite-en/`](frontend-lite-en/README.md)) and a Serbian ([`frontend-lite-sr/`](frontend-lite-sr/README.md)) variant
 - [`wolker/`](wolker/README.md): separate web application with a Wolker chatbot, poem-based generation, image generation and a gallery
