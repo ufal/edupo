@@ -140,9 +140,6 @@ export function DesktopSettingsPanel() {
           <div>
             {formatPercentage(measures.rhyming)} veršů se rýmuje
           </div>
-          <div>
-            {formatPercentage(measures.rhyming_consistency)} slok má shodné schéma
-          </div>
         </div>
       ) : unavailable,
     },
