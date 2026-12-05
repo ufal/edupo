@@ -28,7 +28,11 @@ export type PoemGenerationParams = {
   authorStyleId?: string
 }
 
-export type PoemLineGroup = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'X'
+export type PoemLineGroup =
+  | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G'
+  | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N'
+  | 'O' | 'P' | 'Q' | 'R' | 'S' | 'T' | 'U'
+  | 'V' | 'W' | 'X' | 'Y' | 'Z'
 
 export type PoemLine = {
   id: string

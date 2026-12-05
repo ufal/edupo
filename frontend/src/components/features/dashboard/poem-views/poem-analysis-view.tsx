@@ -17,7 +17,7 @@ import {
 } from './poem-verse-row'
 
 const groupClasses: Record<
-  PoemLineGroup,
+  'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'X',
   { badge: string; line: string }
 > = {
   A: {
@@ -52,6 +52,22 @@ const groupClasses: Record<
     badge: 'bg-yellow-200 text-yellow-700',
     line: 'bg-yellow-100 text-grey-700',
   },
+}
+
+const rhymePalette = [
+  groupClasses.A,
+  groupClasses.B,
+  groupClasses.C,
+  groupClasses.D,
+  groupClasses.E,
+  groupClasses.F,
+  groupClasses.G,
+]
+
+function getGroupClasses(group: PoemLineGroup) {
+  if (group === 'X') return groupClasses.X
+
+  return rhymePalette[(group.charCodeAt(0) - 65) % rhymePalette.length]
 }
 
 const pendingClasses = {
@@ -99,7 +115,7 @@ export function PoemAnalysisView() {
         {lines.map((line) => {
           const group = line.group
           const classes = group
-            ? groupClasses[group]
+            ? getGroupClasses(group)
             : pendingClasses
 
           return (

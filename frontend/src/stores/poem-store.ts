@@ -69,27 +69,16 @@ const demoPoem: Poem = {
 }
 
 
-function parseRhymeLetter(value: string | null | undefined): PoemLineGroup | undefined {
+function parseRhymeLetter(
+  value: string | null | undefined,
+): PoemLineGroup | undefined {
+  if (typeof value !== 'string') return undefined
 
-  if (typeof value !== 'string')
-    return undefined
-  
   const letter = value.trim().toUpperCase()
 
-  if (
-    letter === 'A' ||
-    letter === 'B' ||
-    letter === 'C' ||
-    letter === 'D' ||
-    letter === 'E' ||
-    letter === 'F' ||
-    letter === 'G' ||
-    letter === 'X'
-  ) {
-    return letter
-  }
-
-  return undefined
+  return /^[A-Z]$/.test(letter)
+    ? (letter as PoemLineGroup)
+    : undefined
 }
 
 function applyAnalysisToPoem(
