@@ -164,7 +164,9 @@ export function DesktopSettingsPanel() {
       icon: 'docSearch',
       label: 'Neznámá slova',
       value: measures
-        ? `${formatPercentage(measures.unknown_words)} slov nejsou ve slovníku`
+        ? measures.unknown_words === 0
+          ? 'Všechna slova jsou ve slovníku'
+          : `${formatPercentage(measures.unknown_words)} slov nejsou ve slovníku`
         : unavailable,
     },
   ]
