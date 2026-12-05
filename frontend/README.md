@@ -56,7 +56,7 @@ Tabulka popisuje hodnoty nabízené plným frontendem. Názvy ve druhém sloupci
 | Rýmové schéma | `rhyme_scheme` | Jeden znak na verš, nejvýše 10 znaků. Stejná písmena `A`, `B`, `C` označují verše, které se mají rýmovat. `X` znamená verš bez rýmu. |
 | Metrum | `metre` | Daktyl (`D`), jamb (`J`), trochej (`T`), volný verš (`N`). |
 | AI model | `modelspec` | Nabídku vrací `GET /get_models`. Rozhraní zobrazuje `human_readable_identifier` a odesílá `generic_identifier`. Výchozí model určuje příznak `default`. |
-| Teplota | `temperature` | 0,1–1,0 po 0,1. Předvyplněná hodnota je 0,7. Vyšší teplota podporuje pestřejší výběr slov. |
+| Teplota | `temperature` | 0,1–3,0 po 0,1. Předvyplněná hodnota je 0,7. Vyšší teplota podporuje pestřejší výběr slov. |
 
 Editor nabízí oblíbená schémata podle délky sloky. Pro čtyři verše jsou to `AABB`, `ABAB`, `ABBA`, `XAXA`, `AAXX`, `XXXX`, pro šest veršů `AABBCC`, `ABABCC`, `ABABXX`, `XXXXXX`. Výchozí schéma vyplňuje všechny pozice znakem `X`. Při zvolené pevné formě sestavení běžného požadavku vynechá rýmové schéma. Přepínače „Nenastavit“ na desktopu vyřazují volitelné hodnoty z požadavku. Předvyplněné hodnoty v tabulce popisují návrhy v ovládacích prvcích.
 

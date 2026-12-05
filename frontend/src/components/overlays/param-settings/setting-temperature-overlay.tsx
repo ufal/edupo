@@ -12,22 +12,15 @@ import { PlainSelect } from '@/components/ui/plain-select'
 import { usePoemModels } from '@/hooks/use-poem-models'
 import type { PoemModelSpec } from '@/types/poem'
 
-const MIN_TEMPERATURE = 0.1
-const MAX_TEMPERATURE = 1
-const STEP = 0.1
-const DEFAULT_TEMPERATURE = 0.7
-
-function isValidTemperature(value: number) {
-  return (
-    Number.isFinite(value) &&
-    value >= MIN_TEMPERATURE &&
-    value <= MAX_TEMPERATURE
-  )
-}
-
-function normalizeTemperature(value: number) {
-  return Number(value.toFixed(1))
-}
+import {
+  MIN_TEMPERATURE,
+  MAX_TEMPERATURE,
+  TEMPERATURE_STEP,
+  DEFAULT_TEMPERATURE,
+  isValidTemperature,
+  normalizeTemperature,
+  getRandomTemperature,
+} from '@/config/poem-param-temperature'
 
 export function SettingTemperatureOverlay({ onClose }: { onClose: () => void }) {
   const storedTemperature = usePoemStore((state) => state.params.temperature)
@@ -108,7 +101,7 @@ export function SettingTemperatureOverlay({ onClose }: { onClose: () => void }) 
           className="mt-7"
           min={MIN_TEMPERATURE}
           max={MAX_TEMPERATURE}
-          step={STEP}
+          step={TEMPERATURE_STEP}
           value={[temperature]}
           onValueChange={(value) => {
             updateParams({
@@ -157,15 +150,13 @@ export function SettingTemperatureOverlay({ onClose }: { onClose: () => void }) 
           size="md"
           className="mt-7 px-10"
           onClick={() => {
-            const randomTemperature =
-              Math.random() * (MAX_TEMPERATURE - MIN_TEMPERATURE) +
-              MIN_TEMPERATURE
+            const randomTemperature = getRandomTemperature()
 
             const randomModel =
               models[Math.floor(Math.random() * models.length)]
 
             updateParams({
-              temperature: Number(randomTemperature.toFixed(1)),
+              temperature: randomTemperature,
               ...(randomModel
                 ? { modelSpec: randomModel.generic_identifier }
                 : {}),
