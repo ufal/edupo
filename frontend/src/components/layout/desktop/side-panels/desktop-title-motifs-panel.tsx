@@ -1,6 +1,7 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { MobileSettingsContext } from '@/components/features/settings/mobile-settings-context'
+import { useContext, useId, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { usePoemStore } from '@/stores/poem-store'
@@ -29,6 +30,7 @@ type DesktopTitleMotifsPanelProps = {
 export function DesktopTitleMotifsPanel({
   onClose,
 }: DesktopTitleMotifsPanelProps) {
+  const mobile = useContext(MobileSettingsContext) !== null
   const inputId = useId()
 
   const title = usePoemStore((state) => state.params.title ?? '')
@@ -203,7 +205,7 @@ export function DesktopTitleMotifsPanel({
               {MOOD_OPTIONS.map((option) => (
                 <label
                   key={option.value}
-                  className="flex items-center gap-3 typo-body cursor-pointer text-white"
+                  className={`flex items-center gap-3 typo-body cursor-pointer ${mobile ? "text-grey-700" : "text-white"}`}
                 >
                   <RadioGroupItem value={option.value} />
 

@@ -1,5 +1,8 @@
 'use client'
 
+import { MobileSettingsContext } from '@/components/features/settings/mobile-settings-context'
+import { useContext } from 'react'
+
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { usePoemStore } from '@/stores/poem-store'
 import { DesktopSidePanelShell } from './desktop-side-panel-shell'
@@ -13,6 +16,7 @@ type DesktopFormPanelProps = {
 }
 
 export function DesktopFormPanel({ onClose }: DesktopFormPanelProps) {
+  const mobile = useContext(MobileSettingsContext) !== null
   const form = usePoemStore((state) => state.params.form)
   const updateParams = usePoemStore((state) => state.updateParams)
 
@@ -37,7 +41,7 @@ export function DesktopFormPanel({ onClose }: DesktopFormPanelProps) {
             >
               <RadioGroupItem value={option.value} />
 
-              <span className="typo-body text-primary-foreground">
+              <span className={mobile ? "typo-body text-grey-700" : "typo-body text-primary-foreground"}>
                 {option.label}
               </span>
             </label>

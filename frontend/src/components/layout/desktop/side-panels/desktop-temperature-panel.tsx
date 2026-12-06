@@ -1,5 +1,8 @@
 'use client'
 
+import { MobileSettingsContext } from '@/components/features/settings/mobile-settings-context'
+import { useContext } from 'react'
+
 import { usePoemStore } from '@/stores/poem-store'
 import { usePoemModels } from '@/hooks/use-poem-models'
 import { DesktopSidePanelShell } from './desktop-side-panel-shell'
@@ -25,6 +28,7 @@ type DesktopTemperaturePanelProps = {
 export function DesktopTemperaturePanel({
   onClose,
 }: DesktopTemperaturePanelProps) {
+  const mobile = useContext(MobileSettingsContext) !== null
   const updateParams = usePoemStore((state) => state.updateParams)
 
   const {
@@ -87,11 +91,11 @@ export function DesktopTemperaturePanel({
               />
 
               <span className="min-w-0">
-                <span className="block break-words typo-body text-white">
+                <span className={`block break-words typo-body ${mobile ? "text-grey-700" : "text-white"}`}>
                   {model.human_readable_identifier}
                 </span>
 
-                <span className="mt-1 block break-all typo-small text-white/70">
+                <span className={`mt-1 block break-all typo-small ${mobile ? "text-grey-600" : "text-white/70"}`}>
                   {model.precise_identifier}
                 </span>
               </span>
