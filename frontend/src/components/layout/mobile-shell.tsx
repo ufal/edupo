@@ -19,7 +19,7 @@ export function MobileShell({ type = 'with-bottom-nav', children }: MobileShellP
           </main>
         </div>
 
-        <OverlayRenderer />
+        <OverlayRenderer mobile />
       </div>
 
       {type === 'with-bottom-nav' && <MobileBottomNav />}

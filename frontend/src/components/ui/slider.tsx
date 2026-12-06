@@ -27,12 +27,14 @@ function Slider({
       {...props}
     >
       <SliderPrimitive.Track
+        data-slot="slider-track"
         className={cn(
           'relative h-1.5 w-full grow overflow-hidden rounded-full',
           colorTheme === 'green' ? 'bg-grey-300' : 'bg-white',
         )}
       >
         <SliderPrimitive.Range
+          data-slot="slider-range"
           className={cn(
             'absolute h-full',
             colorTheme === 'green'
@@ -43,7 +45,7 @@ function Slider({
         />
       </SliderPrimitive.Track>
 
-      <SliderPrimitive.Thumb className="block size-5 opacity-0" />
+      <SliderPrimitive.Thumb data-slot="slider-thumb" className="block size-5 opacity-0" />
     </SliderPrimitive.Root>
   )
 }

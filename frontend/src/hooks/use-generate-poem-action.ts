@@ -1,32 +1,11 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { usePoemStore } from '@/stores/poem-store'
 import { useUiStore } from '@/stores/ui-store'
 import { useDesktopSettingsUiStore } from '@/stores/desktop-settings-ui-store'
 import { buildGenerationParams } from '@/services/poem-generation-params'
-
-const DESKTOP_QUERY = '(min-width: 1024px)'
-
-function subscribeDesktopChange(onChange: () => void) {
-  const mediaQuery = window.matchMedia(DESKTOP_QUERY)
-
-  mediaQuery.addEventListener('change', onChange)
-
-  return () => {
-    mediaQuery.removeEventListener('change', onChange)
-  }
-}
-
-function getDesktopSnapshot() {
-  return window.matchMedia(DESKTOP_QUERY).matches
-}
-
-function getServerSnapshot() {
-  return false
-}
 
 type GeneratePoemActionOptions = {
   requireParams?: boolean
@@ -35,14 +14,7 @@ type GeneratePoemActionOptions = {
 export function useGeneratePoemAction() {
   const router = useRouter()
 
-  const isDesktop = useSyncExternalStore(
-    subscribeDesktopChange,
-    getDesktopSnapshot,
-    getServerSnapshot,
-  )
-
   const params = usePoemStore((state) => state.params)
-  const mobileUnset = usePoemStore((state) => state.mobileUnset)
   const generatePoem = usePoemStore((state) => state.generatePoem)
 
   const unset = useDesktopSettingsUiStore(
@@ -58,8 +30,8 @@ export function useGeneratePoemAction() {
 
   const activeParams = buildGenerationParams(
     params,
-    isDesktop ? unset : mobileUnset,
-    isDesktop ? selectedCollectionId : undefined,
+    unset,
+    selectedCollectionId,
   )
 
   const hasParams = Object.entries(activeParams).some(
@@ -83,7 +55,7 @@ export function useGeneratePoemAction() {
 
     try {
       const poem = await generatePoem({
-        respectDesktopUnset: isDesktop,
+        respectDesktopUnset: true,
       })
 
       const base = process.env.NEXT_PUBLIC_LINK_BASE || '/'

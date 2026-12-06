@@ -15,10 +15,17 @@ import { SettingTemperatureOverlay } from './param-settings/setting-temperature-
 import { SettingFirstVerseLengthOverlay } from './param-settings/setting-first-verse-length-overlay'
 import { ShareOverlay } from './share-overlay'
 import { MobileAnalysisOverlay } from './mobile-analysis-overlay'
+import { MobileSettingsOverlay } from './mobile-settings-overlay'
 
-export function OverlayRenderer() {
+export function OverlayRenderer({ mobile = false }: { mobile?: boolean }) {
   const overlay = useUiStore((state) => state.overlay)
   const closeOverlay = useUiStore((state) => state.closeOverlay)
+
+  if (mobile && overlay && (overlay === 'author-style' || overlay.startsWith('setting-param-'))) {
+    return <MobileSettingsOverlay overlay={overlay} onClose={closeOverlay} />
+  }
+
+  if (!mobile && overlay?.startsWith('setting-param-')) return null
 
   if (overlay === 'missing-params') {
     return <MissingParamsOverlay onClose={closeOverlay} />

@@ -3,6 +3,10 @@
 import { useState, type ReactNode } from 'react'
 import { InfoIcon, X } from 'lucide-react'
 import { InfoPopup } from '@/components/ui/info-popup'
+import { useContext } from 'react'
+import { MobileSettingsContext } from '@/components/features/settings/mobile-settings-context'
+import { ShellOverlay } from '@/components/overlays/shell-overlay'
+import { ShellControlPanel } from '@/components/overlays/shell-control-panel'
 
 type DesktopSidePanelShellProps = {
   title: string
@@ -18,6 +22,20 @@ export function DesktopSidePanelShell({
   infoText,
 }: DesktopSidePanelShellProps) {
   const [isInfoOpen, setIsInfoOpen] = useState(false)
+  const mobile = useContext(MobileSettingsContext)
+
+  if (mobile) {
+    return (
+      <ShellOverlay variant="menu" className="mobile-settings-panel flex flex-col bg-yellow-50 text-grey-700 desktop:hidden">
+        <div className="shrink-0">
+          <ShellControlPanel iconName={mobile.icon} title={mobile.label} infoText={infoText} onClose={onClose} />
+        </div>
+        <div className="mobile-settings-content min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-8 pb-5">
+          {children}
+        </div>
+      </ShellOverlay>
+    )
+  }
 
   return (
     <section

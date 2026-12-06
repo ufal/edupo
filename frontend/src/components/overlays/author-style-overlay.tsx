@@ -7,6 +7,7 @@ import { ShellOverlay } from './shell-overlay'
 import { DesktopModalOverlay } from './desktop-modal-overlay'
 import { getAllAuthorStyles } from '@/services/author-styles-service'
 import { usePoemStore } from '@/stores/poem-store'
+import { useDesktopSettingsUiStore } from '@/stores/desktop-settings-ui-store'
 
 type AuthorStyleOverlayProps = {
   onClose: () => void
@@ -39,6 +40,7 @@ export function AuthorStyleOverlay({ onClose }: AuthorStyleOverlayProps) {
 
   const selectAuthor = (authorId: string) => {
     setSelectedAuthorStyleId(authorId)
+    useDesktopSettingsUiStore.getState().setUnset('authorStyleId', false)
     onClose()
     router.push((process.env.NEXT_PUBLIC_LINK_BASE || '/') + 'dashboard')
   }

@@ -8,14 +8,14 @@ import { MobileGenerateButton } from '@/components/layout/mobile/mobile-generate
 
 export function MobileBottomNav() {
   const pathname = usePathname()
-  const closeAnalysis = () => {
+  const closeSettingsOverlay = () => {
     const { overlay, closeOverlay } = useUiStore.getState()
-    if (overlay === 'automatic-analysis') closeOverlay()
+    if (overlay === 'automatic-analysis' || overlay === 'author-style' || overlay?.startsWith('setting-param-')) closeOverlay()
   }
 
   useEffect(() => {
     const { overlay, closeOverlay } = useUiStore.getState()
-    if (overlay === 'automatic-analysis') closeOverlay()
+    if (overlay === 'automatic-analysis' || overlay === 'author-style' || overlay?.startsWith('setting-param-')) closeOverlay()
   }, [pathname])
 
   return (
@@ -29,7 +29,7 @@ export function MobileBottomNav() {
           label="Dashboard"
           href={(process.env.NEXT_PUBLIC_LINK_BASE || "/") + "dashboard"}
           active={pathname === '/dashboard'}
-          onClick={closeAnalysis}
+          onClick={closeSettingsOverlay}
         />
         <MobileGenerateButton />
         <BottomNavItem
@@ -37,7 +37,7 @@ export function MobileBottomNav() {
           label="Nastavení"
           href={(process.env.NEXT_PUBLIC_LINK_BASE || "/") + "settings"}
           active={pathname === '/settings'}
-          onClick={closeAnalysis}
+          onClick={closeSettingsOverlay}
         />
       </div>
     </nav>

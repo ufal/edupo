@@ -3,6 +3,7 @@
 import { AppIcon } from '@/components/icons/app-icon'
 import { useUiStore } from '@/stores/ui-store'
 import { usePoemStore } from '@/stores/poem-store'
+import { useDesktopSettingsUiStore } from '@/stores/desktop-settings-ui-store'
 import { SettingsCard } from './settings-card'
 import { usePoemModels } from '@/hooks/use-poem-models'
 import { getAuthorStyleById } from '@/services/author-styles-service'
@@ -25,7 +26,8 @@ export function SettingsOverview() {
   const { modelLabel } = usePoemModels()
   const openOverlay = useUiStore((state) => state.openOverlay)
   const params = usePoemStore((state) => state.params)
-  const mobileUnset = usePoemStore((state) => state.mobileUnset)
+  const unset = useDesktopSettingsUiStore((state) => state.unset)
+  const collectionId = useDesktopSettingsUiStore((state) => state.selectedCollectionId)
   const status = usePoemStore((state) => state.status)
   const author = getAuthorStyleById(params.authorStyleId)
 
@@ -36,9 +38,9 @@ export function SettingsOverview() {
           const values = getSettingValues(
             item.id,
             params,
-            mobileUnset,
+            unset,
             author?.label,
-            undefined,
+            collectionId,
             modelLabel,
             true,
           )
