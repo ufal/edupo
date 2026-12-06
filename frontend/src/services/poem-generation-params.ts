@@ -1,6 +1,7 @@
 
 import type { PoemGenerationParams } from '@/types/poem'
 import type { GeneratePoemParams } from '@/types/edupo-api'
+import { DEFAULT_TEMPERATURE, isValidTemperature } from '@/config/poem-param-temperature'
 import { approvedAuthorCollections } from '@/config/approved-author-collections'
 
 export type GenerationUnsetState = Partial<
@@ -72,13 +73,11 @@ export function buildGenerationParams(
       ? params.metrum
       : undefined,
 
-    temperature: enabled('temperature')
+    temperature: typeof params.temperature === 'number' && isValidTemperature(params.temperature)
       ? params.temperature
-      : undefined,
+      : DEFAULT_TEMPERATURE,
 
-    modelSpec: enabled('modelSpec')
-      ? params.modelSpec
-      : undefined,
+    modelSpec: params.modelSpec,
 
     authorStyleId: activeAuthorId,
 

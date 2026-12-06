@@ -61,8 +61,9 @@ export function useGeneratePoemAction() {
     isDesktop ? selectedCollectionId : undefined,
   )
 
-  const hasParams = Object.values(activeParams).some(
-    (value) =>
+  const hasParams = Object.entries(activeParams).some(
+    ([key, value]) =>
+      key !== 'temperature' && key !== 'modelSpec' &&
       value !== undefined &&
       value !== null &&
       value !== '' &&

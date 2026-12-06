@@ -1,7 +1,7 @@
 export const MIN_TEMPERATURE = 0.1
 export const MAX_TEMPERATURE = 3
 export const TEMPERATURE_STEP = 0.1
-export const DEFAULT_TEMPERATURE = 0.7
+export const DEFAULT_TEMPERATURE = 1
 
 export function isValidTemperature(value: number) {
   return (

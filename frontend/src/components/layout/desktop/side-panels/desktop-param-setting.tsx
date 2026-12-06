@@ -43,11 +43,13 @@ export function DesktopParamSetting({
         {children}
       </fieldset>
 
-      <DesktopUnsetToggle
-        label={label}
-        unset={unset}
-        onUnsetChange={(nextUnset) => setUnset(param, nextUnset)}
-      />
+      {param !== 'temperature' && param !== 'modelSpec' && (
+        <DesktopUnsetToggle
+          label={label}
+          unset={unset}
+          onUnsetChange={(nextUnset) => setUnset(param, nextUnset)}
+        />
+      )}
     </div>
   )
 }

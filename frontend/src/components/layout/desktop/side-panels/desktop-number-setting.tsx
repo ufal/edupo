@@ -6,6 +6,7 @@ import { Slider } from '@/components/ui/slider'
 import { usePoemStore } from '@/stores/poem-store'
 import { useDesktopSettingsUiStore } from '@/stores/desktop-settings-ui-store'
 import { DesktopParamSetting } from './desktop-param-setting'
+import { DEFAULT_TEMPERATURE } from '@/config/poem-param-temperature'
 
 type NumericParam =
   | 'verseCount'
@@ -36,7 +37,8 @@ export function DesktopNumberSetting({
   normalize,
   decimal = false,
 }: DesktopNumberSettingProps) {
-  const value = usePoemStore((state) => state.params[param])
+  const storedValue = usePoemStore((state) => state.params[param])
+  const value = storedValue ?? (param === 'temperature' ? DEFAULT_TEMPERATURE : undefined)
   const updateParams = usePoemStore((state) => state.updateParams)
   const unset = useDesktopSettingsUiStore(
     (state) => state.unset[param],
@@ -71,7 +73,7 @@ export function DesktopNumberSetting({
     setInputValue(nextInput)
 
     if (nextInput.trim() === '') {
-      saveValue(undefined)
+      saveValue(param === 'temperature' ? DEFAULT_TEMPERATURE : undefined)
       return
     }
 

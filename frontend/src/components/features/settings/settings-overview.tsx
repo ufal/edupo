@@ -5,6 +5,7 @@ import { usePoemStore } from '@/stores/poem-store'
 import { SettingsCard } from './settings-card'
 import { DEFAULT_MAX_STROPHES } from '@/config/poem-param-max-strophes'
 import { usePoemModels } from '@/hooks/use-poem-models'
+import { DEFAULT_TEMPERATURE } from '@/config/poem-param-temperature'
 
 const FORM_LABELS = {
   haiku: 'Haiku',
@@ -49,9 +50,7 @@ export function SettingsOverview() {
     : 'Nenastaveno'
 
   const temperatureLabel =
-    typeof params.temperature === 'number'
-      ? params.temperature.toFixed(1)
-      : 'Nenastaveno'
+    (params.temperature ?? DEFAULT_TEMPERATURE).toFixed(1)
 
   const maxStrophesLabel =
     typeof params.maxStrophes === 'number'

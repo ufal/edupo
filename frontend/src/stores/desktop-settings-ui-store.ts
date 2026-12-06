@@ -42,7 +42,7 @@ function createDefaultUnset(): UnsetParams {
     firstVerseLength: true,
     rhymeScheme: true,
     metrum: true,
-    temperature: true,
+    temperature: false,
     modelSpec: false,
     authorStyleId: true,
     collectionId: true
@@ -77,13 +77,15 @@ export const useDesktopSettingsUiStore =
         },
       })),
 
-    setUnset: (param, unset) =>
+    setUnset: (param, unset) => {
+      if (param === 'temperature' || param === 'modelSpec') return
       set((state) => ({
         unset: {
           ...state.unset,
           [param]: unset,
         },
-      })),
+      }))
+    },
 
     resetVisibility: () =>
       set({ visibility: createDefaultVisibility() }),

@@ -813,10 +813,7 @@ export const usePoemStore = create<PoemState>((set, get) => ({
       : undefined
 
     try {
-      if (unset?.modelSpec === true) {
-        // Model není nastavený: backend použije svůj default.
-        generationParams.modelSpec = undefined
-      } else {
+      {
         const models = await useModelsStore.getState().loadModels()
 
         const selectedModel =

@@ -17,6 +17,7 @@ import type { PoemGenerationParams } from '@/types/poem'
 import type { DesktopSidePanel } from './desktop-side-panel-types'
 import authorCollections from '@/data/author-collections.json'
 import { usePoemModels } from '@/hooks/use-poem-models'
+import { DEFAULT_TEMPERATURE } from '@/config/poem-param-temperature'
 
 const base = process.env.NEXT_PUBLIC_LINK_BASE || '/'
 
@@ -174,16 +175,8 @@ function getSettingValue(
     case 'temperature': {
       const values: string[] = []
 
-      if (!unset.modelSpec) {
-        values.push(modelLabel ?? 'Načítání modelů…')
-      }
-
-      if (
-        !unset.temperature &&
-        typeof params.temperature === 'number'
-      ) {
-        values.push(`Temperature: ${params.temperature.toFixed(1)}`)
-      }
+      values.push(modelLabel ?? 'Načítání modelů…')
+      values.push(`Temperature: ${(params.temperature ?? DEFAULT_TEMPERATURE).toFixed(1)}`)
 
       return values.join(' · ') || 'Nenastaveno'
     }
