@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 type PoemVerseRowProps = {
   stanzaStart?: boolean
+  mobileReading?: boolean
   left?: ReactNode
   right?: ReactNode
   children: ReactNode
@@ -13,8 +14,12 @@ export const POEM_VERSES_CLASS =
 export const POEM_VERSE_CONTENT_CLASS =
   'box-border min-h-8 min-w-0 rounded-xl border border-transparent px-3 py-[7px] typo-detail leading-4'
   
+export const READING_VERSE_CONTENT_CLASS =
+  'box-border min-h-[26px] min-w-0 rounded-xl border border-transparent px-[10px] py-[3px] typo-detail max-desktop:!text-[14px] max-desktop:!leading-5 desktop:min-h-8 desktop:px-3 desktop:py-[7px] desktop:leading-4'
+
 export function PoemVerseRow({
   stanzaStart = false,
+  mobileReading = false,
   left,
   right,
   children,
@@ -24,7 +29,7 @@ export function PoemVerseRow({
       className={[
         'flex min-w-0 items-start gap-2',
         stanzaStart
-          ? 'mt-3 desktop:mt-[14px]'
+          ? (mobileReading ? 'mt-[22px] desktop:mt-[14px]' : 'mt-3 desktop:mt-[14px]')
           : '',
       ].join(' ')}
     >

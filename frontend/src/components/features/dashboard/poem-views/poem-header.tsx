@@ -7,6 +7,7 @@ import type { Poem } from '@/types/poem'
 
 type PoemHeaderProps = {
   poem: Poem
+  mobileReading?: boolean
 }
 
 function cleanAuthorName(name: string): string {
@@ -31,7 +32,7 @@ function normalizeAuthorName(name: string): string {
     .toLowerCase()
 }
 
-export function PoemHeader({ poem }: PoemHeaderProps) {
+export function PoemHeader({ poem, mobileReading = false }: PoemHeaderProps) {
   const authorName = cleanAuthorName(poem.authorName ?? '')
 
   const author = getAllAuthorStyles().find(
@@ -62,10 +63,23 @@ export function PoemHeader({ poem }: PoemHeaderProps) {
 
   return (
     <>
-      {/* Původní mobilní hlavička – beze změny */}
-      <h2 className="pl-[10px] typo-large text-grey-700 desktop:hidden">
-        {poem.title ?? 'Vygenerovaná báseň'}
-      </h2>
+      {mobileReading ? (
+        <div className="flex items-start gap-[18px] text-grey-700 desktop:hidden">
+          <div className="shrink-0">
+            <Avatar src={author?.avatarSrc} alt={authorName || 'Autor'} size={90} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-2">
+            <h2 className="typo-large font-bold break-words">
+              {poem.title ?? 'Vygenerovaná báseň'}
+            </h2>
+            <p className="typo-medium break-words">{authorDescription}</p>
+          </div>
+        </div>
+      ) : (
+        <h2 className="pl-[10px] typo-large text-grey-700 desktop:hidden">
+          {poem.title ?? 'Vygenerovaná báseň'}
+        </h2>
+      )}
 
       {/* Společná desktopová hlavička */}
       <div className="hidden desktop:flex desktop:items-center desktop:gap-8">

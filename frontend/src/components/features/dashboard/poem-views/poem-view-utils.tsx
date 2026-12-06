@@ -35,7 +35,7 @@ export function PoemEmptyState() {
   )
 }
 
-export function PoemCardActions() {
+export function PoemCardActions({ mobileReading = false }: { mobileReading?: boolean }) {
   const poem = usePoemStore((state) => state.poem)
   const likedPoemIds = usePoemStore((state) => state.likedPoemIds)
   const likingPoemIds = usePoemStore((state) => state.likingPoemIds)
@@ -69,7 +69,8 @@ export function PoemCardActions() {
   )
 
   const actionButtonClass =
-    'cursor-pointer grid size-8 place-items-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95'
+    'cursor-pointer grid place-items-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95 ' +
+    (mobileReading ? 'h-11 w-10 desktop:size-8' : 'size-8')
 
   const getAudioUrl = (url: string) => {
     if (url.startsWith('http')) return url
@@ -130,14 +131,14 @@ export function PoemCardActions() {
   }
 
   return (
-    <div className="mt-auto flex items-center justify-start gap-2 pt-7">
+    <div className={`mt-auto flex items-center justify-start ${mobileReading ? 'shrink-0 gap-[14px] pt-1 desktop:gap-2 desktop:pt-7' : 'gap-2 pt-7'}`}>
       <button
         type="button"
         aria-label={isLiked ? 'Báseň se mi líbí' : 'Líbí se mi'}
         disabled={isLikeDisabled}
         className={[
           actionButtonClass,
-          'grid size-8 place-items-center rounded-full transition-transform duration-200',
+          'grid place-items-center rounded-full transition-transform duration-200',
           isLiked ? 'scale-110 cursor-default' : 'hover:scale-110 active:scale-95',
           isLiking ? 'animate-pulse' : '',
           isLikeDisabled && !isLiked ? 'opacity-50' : '',
@@ -174,7 +175,7 @@ export function PoemCardActions() {
         disabled={!poem || ttsStatus === 'loading'}
         className={[
           actionButtonClass,
-          'ml-auto grid size-8 place-items-center rounded-full transition-transform active:scale-95 cursor-pointer',
+          'ml-auto grid place-items-center rounded-full transition-transform active:scale-95 cursor-pointer',
           ttsStatus === 'loading' ? 'animate-pulse opacity-70' : '',
           !poem ? 'opacity-50' : '',
         ].join(' ')}
