@@ -42,6 +42,7 @@ export function useGeneratePoemAction() {
   )
 
   const params = usePoemStore((state) => state.params)
+  const mobileUnset = usePoemStore((state) => state.mobileUnset)
   const generatePoem = usePoemStore((state) => state.generatePoem)
 
   const unset = useDesktopSettingsUiStore(
@@ -57,7 +58,7 @@ export function useGeneratePoemAction() {
 
   const activeParams = buildGenerationParams(
     params,
-    isDesktop ? unset : undefined,
+    isDesktop ? unset : mobileUnset,
     isDesktop ? selectedCollectionId : undefined,
   )
 

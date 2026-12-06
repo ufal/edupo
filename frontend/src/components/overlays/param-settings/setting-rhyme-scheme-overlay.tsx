@@ -9,6 +9,7 @@ import { RhymeSlotSelect, RhymeValue } from '@/components/ui/rhyme-slot-select'
 import { PlainSelect } from '@/components/ui/plain-select'
 import { usePoemStore } from '@/stores/poem-store'
 import { LockedParamOverlay } from './locked-param-overlay'
+import { getParameterAvailability } from '@/config/poem-param-dependencies'
 import { poemParamInfoTexts } from '@/config/poem-param-info-texts'
 import {
   MAX_RHYME_SCHEME_VERSES,
@@ -25,8 +26,10 @@ export function SettingRhymeSchemeOverlay({
 }: {
   onClose: () => void
 }) {
-  const form = usePoemStore((state) => state.params.form)
-  const isEditable = true // !form || form === 'free' || form === 'epigram'
+  const params = usePoemStore((state) => state.params)
+  const mobileUnset = usePoemStore((state) => state.mobileUnset)
+  const setMobileUnset = usePoemStore((state) => state.setMobileUnset)
+  const isEditable = getParameterAvailability(params, mobileUnset).rhymeScheme
 
   const verseCount = usePoemStore((state) =>
     Math.min(state.params.verseCount ?? 6, MAX_RHYME_SCHEME_VERSES),
@@ -37,12 +40,14 @@ export function SettingRhymeSchemeOverlay({
   const defaultScheme = getDefaultRhymeScheme(verseCount)
 
   useEffect(() => {
-    if (!isEditable || rhymeScheme) return
+    if (!isEditable) return
+    setMobileUnset('rhymeScheme', false)
+    if (rhymeScheme?.length === verseCount) return
 
     updateParams({
       rhymeScheme: defaultScheme,
     })
-  }, [isEditable, rhymeScheme, defaultScheme, updateParams])
+  }, [isEditable, rhymeScheme, defaultScheme, updateParams, setMobileUnset, verseCount])
 
   const [openSlotIndex, setOpenSlotIndex] = useState<number | null>(null)
 
@@ -71,8 +76,8 @@ export function SettingRhymeSchemeOverlay({
         title={poemParamInfoTexts.rhymeScheme.title}
         infoText={poemParamInfoTexts.rhymeScheme.text}
         onClose={onClose}
-        messageTitle="Rýmové schéma je určeno zvolenou formou"
-        messageBody="U sonetu, limeriku a haiku nastavuje rýmové schéma automaticky generátor."
+        messageTitle="Rýmové schéma nelze nastavit"
+        messageBody="Zrušte pevnou formu a nastavte počet veršů ve sloce."
       />
     )
   }

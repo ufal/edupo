@@ -2,6 +2,7 @@
 import type { PoemGenerationParams } from '@/types/poem'
 import type { GeneratePoemParams } from '@/types/edupo-api'
 import { DEFAULT_TEMPERATURE, isValidTemperature } from '@/config/poem-param-temperature'
+import { getParameterAvailability } from '@/config/poem-param-dependencies'
 import { approvedAuthorCollections } from '@/config/approved-author-collections'
 
 export type GenerationUnsetState = Partial<
@@ -15,6 +16,8 @@ export function buildGenerationParams(
 ): GeneratePoemParams {
   const enabled = (key: keyof GenerationUnsetState) =>
     unset?.[key] !== true
+
+  const availability = getParameterAvailability(params, unset)
 
   const activeForm = enabled('form')
     ? params.form
@@ -52,20 +55,20 @@ export function buildGenerationParams(
 
     form: activeForm,
 
-    verseCount: enabled('verseCount')
+    verseCount: enabled('verseCount') && availability.verseCount
       ? params.verseCount
       : undefined,
 
-    maxStrophes: enabled('maxStrophes')
+    maxStrophes: enabled('maxStrophes') && availability.maxStrophes
       ? params.maxStrophes
       : undefined,
 
     rhymeScheme:
-      enabled('rhymeScheme') && !activeForm
+      enabled('rhymeScheme') && availability.rhymeScheme
         ? params.rhymeScheme || undefined
         : undefined,
 
-    firstVerseLength: enabled('firstVerseLength')
+    firstVerseLength: enabled('firstVerseLength') && availability.firstVerseLength
       ? params.firstVerseLength
       : undefined,
 

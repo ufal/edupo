@@ -17,6 +17,7 @@ import type { PoemGenerationParams } from '@/types/poem'
 import type { DesktopSidePanel } from './desktop-side-panel-types'
 import authorCollections from '@/data/author-collections.json'
 import { usePoemModels } from '@/hooks/use-poem-models'
+import { getLockedParameterUnset } from '@/config/poem-param-dependencies'
 import { DEFAULT_TEMPERATURE } from '@/config/poem-param-temperature'
 
 const base = process.env.NEXT_PUBLIC_LINK_BASE || '/'
@@ -310,6 +311,7 @@ export function DesktopSideMenu({
   function handleResetSettings() {
     usePoemStore.setState({
       params: {},
+      mobileUnset: {},
       selectedAuthorStyleId: null,
     })
 
@@ -356,7 +358,7 @@ export function DesktopSideMenu({
             value={getSettingValue(
               item.id,
               params,
-              unset,
+              { ...unset, ...getLockedParameterUnset(params, unset) },
               selectedAuthor?.label,
               selectedCollectionId,
               modelLabel,

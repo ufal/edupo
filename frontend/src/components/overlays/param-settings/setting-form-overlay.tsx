@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect } from 'react'
 import { ShellOverlay } from './../shell-overlay'
 import { ShellControlPanel } from '../shell-control-panel'
 import { Button } from '@/components/ui/button'
@@ -8,8 +7,6 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { usePoemStore } from '@/stores/poem-store'
 import { PoemForm } from '@/types/poem'
 import { poemParamInfoTexts } from '@/config/poem-param-info-texts'
-
-const DEFAULT_FORM: FormOption = 'sonet'
 
 type FormOption = PoemForm
 
@@ -24,13 +21,9 @@ export function SettingFormOverlay({ onClose }: { onClose: () => void }) {
   const form = usePoemStore((state) => state.params.form)
   const updateParams = usePoemStore((state) => state.updateParams)
 
-  useEffect(() => {
-    if (!form) {
-      updateParams({ form: DEFAULT_FORM })
-    }
-  }, [form, updateParams])
-
-  const selected = form ?? DEFAULT_FORM
+  const formUnset = usePoemStore((state) => state.mobileUnset.form)
+  const setMobileUnset = usePoemStore((state) => state.setMobileUnset)
+  const selected = formUnset ? 'none' : form ?? 'none'
 
   return (
     <ShellOverlay variant="menu" className="bg-yellow-50">
@@ -46,11 +39,20 @@ export function SettingFormOverlay({ onClose }: { onClose: () => void }) {
 
         <RadioGroup
           value={selected}
-          onValueChange={(value) =>
-            updateParams({ form: value as FormOption })
-          }
+          onValueChange={(value) => {
+            if (value === 'none') {
+              setMobileUnset('form', true)
+            } else {
+              updateParams({ form: value as FormOption })
+              setMobileUnset('form', false)
+            }
+          }}
           className="mt-7"
         >
+          <label className="flex cursor-pointer items-center gap-3">
+            <RadioGroupItem value="none" />
+            <span className="typo-body text-grey-900">Nenastaveno</span>
+          </label>
           {options.map((opt) => (
             <label
               key={opt.value}
@@ -73,6 +75,7 @@ export function SettingFormOverlay({ onClose }: { onClose: () => void }) {
           onClick={() => {
             const random = options[Math.floor(Math.random() * options.length)]
             updateParams({ form: random.value })
+            setMobileUnset('form', false)
           }}
         >
           Nastavit náhodně

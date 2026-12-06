@@ -8,6 +8,7 @@ import { Slider } from '@/components/ui/slider'
 import { Input } from '@/components/ui/input'
 import { usePoemStore } from '@/stores/poem-store'
 import { LockedParamOverlay } from './locked-param-overlay'
+import { getParameterAvailability } from '@/config/poem-param-dependencies'
 import { poemParamInfoTexts } from '@/config/poem-param-info-texts'
 
 const MIN_LENGTH = 1
@@ -24,15 +25,20 @@ function isValidFirstVerseLength(value: number) {
 }
 
 export function SettingFirstVerseLengthOverlay({ onClose }: { onClose: () => void }) {
-  const form = usePoemStore((state) => state.params.form)
+  const params = usePoemStore((state) => state.params)
+  const mobileUnset = usePoemStore((state) => state.mobileUnset)
+  const setMobileUnset = usePoemStore((state) => state.setMobileUnset)
+  const isEditable = getParameterAvailability(params, mobileUnset).firstVerseLength
   const storedFirstVerseLength = usePoemStore((state) => state.params.firstVerseLength)
   const updateParams = usePoemStore((state) => state.updateParams)
 
   useEffect(() => {
+    if (!isEditable) return
+    setMobileUnset('firstVerseLength', false)
     if (typeof storedFirstVerseLength !== 'number') {
       updateParams({ firstVerseLength: DEFAULT_LENGTH })
     }
-  }, [storedFirstVerseLength, updateParams])
+  }, [storedFirstVerseLength, updateParams, isEditable, setMobileUnset])
 
   const firstVerseLength = storedFirstVerseLength ?? DEFAULT_LENGTH
   const [inputValue, setInputValue] = useState(String(firstVerseLength))
@@ -41,7 +47,7 @@ export function SettingFirstVerseLengthOverlay({ onClose }: { onClose: () => voi
     setInputValue(String(firstVerseLength))
   }, [firstVerseLength])
 
-  if (form === 'haiku') {
+  if (!isEditable) {
     return (
       <LockedParamOverlay
         iconName="ruler"

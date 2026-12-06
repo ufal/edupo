@@ -1,6 +1,8 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { usePoemStore } from '@/stores/poem-store'
+import { getLockedParameterUnset } from '@/config/poem-param-dependencies'
 import {
   useDesktopSettingsUiStore,
   type DesktopUnsetParam,
@@ -22,9 +24,10 @@ export function DesktopParamSetting({
   className,
   dimWhenUnset = true,
 }: DesktopParamSettingProps) {
-  const unset = useDesktopSettingsUiStore(
-    (state) => state.unset[param],
-  )
+  const params = usePoemStore((state) => state.params)
+  const unsetState = useDesktopSettingsUiStore((state) => state.unset)
+  const locked = getLockedParameterUnset(params, unsetState)[param] === true
+  const unset = unsetState[param] || locked
   const setUnset = useDesktopSettingsUiStore(
     (state) => state.setUnset,
   )
@@ -47,7 +50,12 @@ export function DesktopParamSetting({
         <DesktopUnsetToggle
           label={label}
           unset={unset}
-          onUnsetChange={(nextUnset) => setUnset(param, nextUnset)}
+          disabled={locked}
+          onUnsetChange={(nextUnset) => {
+            if (locked) return
+            setUnset(param, nextUnset)
+            useDesktopSettingsUiStore.getState().applyDependencyLocks(params)
+          }}
         />
       )}
     </div>

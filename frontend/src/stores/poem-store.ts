@@ -24,6 +24,7 @@ import {
   findAvailableModel,
   getDefaultModel,
 } from '@/config/poem-param-model'
+import { getLockedParameterUnset } from '@/config/poem-param-dependencies'
 import { buildGenerationParams } from '@/services/poem-generation-params'
 import {
   parsePlaintextToLines,
@@ -230,6 +231,8 @@ type PoemState = {
 
   likePoem: (poemId: string) => Promise<void>
   setPoem: (poem: Poem) => void
+  mobileUnset: Partial<Record<keyof PoemGenerationParams, boolean>>
+  setMobileUnset: (param: keyof PoemGenerationParams, unset: boolean) => void
   setParams: (params: PoemGenerationParams) => void
   updateParams: (params: Partial<PoemGenerationParams>) => void
   setStatus: (status: GenerationStatus) => void
@@ -291,6 +294,11 @@ function syncPoemIdInUrl(poemId: string): void {
 export const usePoemStore = create<PoemState>((set, get) => ({
   poem: null,
   params: {},
+  mobileUnset: {},
+  setMobileUnset: (param, unset) => set((state) => {
+    const next = { ...state.mobileUnset, [param]: unset }
+    return { mobileUnset: { ...next, ...getLockedParameterUnset(state.params, next) } }
+  }),
   status: 'idle',
   error: null,
   analysisStatus: 'idle',
@@ -356,13 +364,10 @@ export const usePoemStore = create<PoemState>((set, get) => ({
 
   setParams: (params) => set({ params }),
 
-  updateParams: (params) =>
-    set((state) => ({
-      params: {
-        ...state.params,
-        ...params,
-      },
-    })),
+  updateParams: (params) => {
+    set((state) => ({ params: { ...state.params, ...params } }))
+    useDesktopSettingsUiStore.getState().applyDependencyLocks(get().params)
+  },
 
   setStatus: (status) => set({ status }),
 
@@ -789,7 +794,7 @@ export const usePoemStore = create<PoemState>((set, get) => ({
 
     const unset = respectDesktopUnset
       ? { ...useDesktopSettingsUiStore.getState().unset }
-      : undefined
+      : get().mobileUnset
 
     const currentPoem = get().poem
 

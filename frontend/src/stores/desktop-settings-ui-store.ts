@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { PoemGenerationParams } from '@/types/poem'
+import { getLockedParameterUnset } from '@/config/poem-param-dependencies'
 
 export type DesktopSettingId =
   | 'author-style'
@@ -55,6 +56,7 @@ type DesktopSettingsUiState = {
   selectedCollectionId: string | null
   toggleVisibility: (id: DesktopSettingId) => void
   setUnset: (param: DesktopUnsetParam, unset: boolean) => void
+  applyDependencyLocks: (params: PoemGenerationParams) => void
   resetVisibility: () => void
   resetUnset: () => void
   setSelectedCollectionId: (id: string | null) => void
@@ -86,6 +88,9 @@ export const useDesktopSettingsUiStore =
         },
       }))
     },
+
+    applyDependencyLocks: (params) =>
+      set((state) => ({ unset: { ...state.unset, ...getLockedParameterUnset(params, state.unset) } })),
 
     resetVisibility: () =>
       set({ visibility: createDefaultVisibility() }),

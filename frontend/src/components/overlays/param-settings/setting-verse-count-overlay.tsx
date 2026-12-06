@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { Input } from '@/components/ui/input'
 import { usePoemStore } from '@/stores/poem-store'
+import { getParameterAvailability } from '@/config/poem-param-dependencies'
 import { poemParamInfoTexts } from '@/config/poem-param-info-texts'
 
 import {
@@ -28,14 +29,20 @@ import {
 } from '@/config/poem-param-verse-count'
 
 export function SettingVerseCountOverlay({ onClose }: { onClose: () => void }) {
+  const params = usePoemStore((state) => state.params)
+  const mobileUnset = usePoemStore((state) => state.mobileUnset)
+  const setMobileUnset = usePoemStore((state) => state.setMobileUnset)
+  const isEditable = getParameterAvailability(params, mobileUnset).verseCount
   const storedVerseCount = usePoemStore((state) => state.params.verseCount)
   const updateParams = usePoemStore((state) => state.updateParams)
 
   useEffect(() => {
+    if (!isEditable) return
+    setMobileUnset('verseCount', false)
     if (typeof storedVerseCount !== 'number') {
       updateParams({ verseCount: DEFAULT_VERSE_COUNT })
     }
-  }, [storedVerseCount, updateParams])
+  }, [storedVerseCount, updateParams, isEditable, setMobileUnset])
 
   const verseCount = storedVerseCount ?? DEFAULT_VERSE_COUNT
   const [inputValue, setInputValue] = useState(String(verseCount))
@@ -44,20 +51,20 @@ export function SettingVerseCountOverlay({ onClose }: { onClose: () => void }) {
     setInputValue(String(verseCount))
   }, [verseCount])
 
-  const form = usePoemStore((state) => state.params.form)
-  const isEditable = true //!form || form === 'free' || form === 'epigram'
 
   const storedMaxStrophes = usePoemStore(
     (state) => state.params.maxStrophes,
   )
 
   useEffect(() => {
+    if (!isEditable) return
+    setMobileUnset('maxStrophes', false)
     if (typeof storedMaxStrophes !== 'number') {
       updateParams({
         maxStrophes: DEFAULT_MAX_STROPHES,
       })
     }
-  }, [storedMaxStrophes, updateParams])
+  }, [storedMaxStrophes, updateParams, isEditable, setMobileUnset])
 
   const maxStrophes =
     storedMaxStrophes ?? DEFAULT_MAX_STROPHES

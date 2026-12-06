@@ -5,6 +5,7 @@ import { usePoemStore } from '@/stores/poem-store'
 import { SettingsCard } from './settings-card'
 import { DEFAULT_MAX_STROPHES } from '@/config/poem-param-max-strophes'
 import { usePoemModels } from '@/hooks/use-poem-models'
+import { getLockedParameterUnset } from '@/config/poem-param-dependencies'
 import { DEFAULT_TEMPERATURE } from '@/config/poem-param-temperature'
 
 const FORM_LABELS = {
@@ -24,6 +25,8 @@ export function SettingsOverview() {
   const { modelLabel } = usePoemModels()
   const openOverlay = useUiStore((state) => state.openOverlay)
   const params = usePoemStore((state) => state.params)
+  const mobileUnset = usePoemStore((state) => state.mobileUnset)
+  const unset = { ...mobileUnset, ...getLockedParameterUnset(params, mobileUnset) }
 
   const titleLabel = params.title ?? 'Nenastaveno'
 
@@ -31,17 +34,17 @@ export function SettingsOverview() {
     ? params.motifs.join(', ')
     : 'Nenastaveno'
 
-  const formLabel = params.form
+  const formLabel = !unset.form && params.form
     ? FORM_LABELS[params.form as keyof typeof FORM_LABELS]
     : 'Nenastaveno'
 
-  const versesCountLabel = params.verseCount
+  const versesCountLabel = !unset.verseCount && params.verseCount
     ? `${params.verseCount}`
     : 'Nenastaveno'
 
-  const rhymeSchemeLabel = params.rhymeScheme ?? 'Nenastaveno'
+  const rhymeSchemeLabel = !unset.rhymeScheme ? params.rhymeScheme ?? 'Nenastaveno' : 'Nenastaveno'
 
-  const firstVerseLengthLabel = params.firstVerseLength
+  const firstVerseLengthLabel = !unset.firstVerseLength && params.firstVerseLength
     ? `${params.firstVerseLength}`
     : 'Nenastaveno'
 
@@ -53,7 +56,7 @@ export function SettingsOverview() {
     (params.temperature ?? DEFAULT_TEMPERATURE).toFixed(1)
 
   const maxStrophesLabel =
-    typeof params.maxStrophes === 'number'
+    !unset.maxStrophes && typeof params.maxStrophes === 'number'
       ? `${params.maxStrophes}`
       : 'Nenastaveno'
 
