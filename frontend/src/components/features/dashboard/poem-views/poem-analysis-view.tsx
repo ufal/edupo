@@ -165,15 +165,16 @@ export function PoemAnalysisView() {
           })}
         </div>
 
-        <div className="mt-[30px] flex justify-center pb-2 desktop:hidden">
-          <button
-            type="button"
-            onClick={() => openOverlay('automatic-analysis')}
-            className="cursor-pointer h-[38px] w-[204px] max-w-full rounded-full bg-yellow-300 px-3 typo-small text-grey-700"
-          >
-            Automatická analýza
-          </button>
-        </div>
+      </div>
+
+      <div className="flex shrink-0 justify-center pt-3 pb-2 desktop:hidden">
+        <button
+          type="button"
+          onClick={() => openOverlay('automatic-analysis')}
+          className="cursor-pointer h-[38px] w-[204px] max-w-full rounded-full bg-yellow-300 px-3 typo-small text-grey-700"
+        >
+          Automatická analýza
+        </button>
       </div>
 
       <PoemCardActions mobileReading />
