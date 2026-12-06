@@ -17,6 +17,7 @@ type OverlayType =
   | 'setting-param-temperature'
 
   | 'share'
+  | 'automatic-analysis'
 
 type UiState = {
   overlay: OverlayType

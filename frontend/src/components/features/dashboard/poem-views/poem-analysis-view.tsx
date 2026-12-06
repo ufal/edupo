@@ -2,6 +2,7 @@
 'use client'
 
 import { usePoemStore } from '@/stores/poem-store'
+import { useUiStore } from '@/stores/ui-store'
 import type { PoemLineGroup } from '@/types/poem'
 import {
   getPoemLines,
@@ -77,6 +78,7 @@ const pendingClasses = {
 
 export function PoemAnalysisView() {
   const poem = usePoemStore((state) => state.poem)
+  const openOverlay = useUiStore((state) => state.openOverlay)
   const analysisStatus = usePoemStore(
     (state) => state.analysisStatus,
   )
@@ -166,8 +168,8 @@ export function PoemAnalysisView() {
         <div className="mt-[30px] flex justify-center pb-2 desktop:hidden">
           <button
             type="button"
-            disabled
-            className="h-[38px] w-[204px] max-w-full rounded-full bg-yellow-300 px-3 typo-small text-grey-700"
+            onClick={() => openOverlay('automatic-analysis')}
+            className="cursor-pointer h-[38px] w-[204px] max-w-full rounded-full bg-yellow-300 px-3 typo-small text-grey-700"
           >
             Automatická analýza
           </button>

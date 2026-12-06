@@ -1,11 +1,22 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
+import { useEffect } from 'react'
+import { useUiStore } from '@/stores/ui-store'
 import { BottomNavItem } from '@/components/ui/bottom-nav-item'
 import { MobileGenerateButton } from '@/components/layout/mobile/mobile-generate-button'
 
 export function MobileBottomNav() {
   const pathname = usePathname()
+  const closeAnalysis = () => {
+    const { overlay, closeOverlay } = useUiStore.getState()
+    if (overlay === 'automatic-analysis') closeOverlay()
+  }
+
+  useEffect(() => {
+    const { overlay, closeOverlay } = useUiStore.getState()
+    if (overlay === 'automatic-analysis') closeOverlay()
+  }, [pathname])
 
   return (
     <nav
@@ -18,6 +29,7 @@ export function MobileBottomNav() {
           label="Dashboard"
           href={(process.env.NEXT_PUBLIC_LINK_BASE || "/") + "dashboard"}
           active={pathname === '/dashboard'}
+          onClick={closeAnalysis}
         />
         <MobileGenerateButton />
         <BottomNavItem
@@ -25,6 +37,7 @@ export function MobileBottomNav() {
           label="Nastavení"
           href={(process.env.NEXT_PUBLIC_LINK_BASE || "/") + "settings"}
           active={pathname === '/settings'}
+          onClick={closeAnalysis}
         />
       </div>
     </nav>

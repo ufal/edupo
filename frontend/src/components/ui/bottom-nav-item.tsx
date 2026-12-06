@@ -19,12 +19,14 @@ export function BottomNavItem({
   href,
   active = false,
   variant = 'default',
+  onClick,
 }: BottomNavItemProps) {
   const isAction = variant === 'action'
 
   return (
     <Link
       href={href!}
+      onClick={onClick}
       aria-label={label}
       aria-current={active ? 'page' : undefined}
       className={cn(

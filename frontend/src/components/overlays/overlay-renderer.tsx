@@ -14,6 +14,7 @@ import { SettingMetrumOverlay } from './param-settings/setting-metrum-overlay'
 import { SettingTemperatureOverlay } from './param-settings/setting-temperature-overlay'
 import { SettingFirstVerseLengthOverlay } from './param-settings/setting-first-verse-length-overlay'
 import { ShareOverlay } from './share-overlay'
+import { MobileAnalysisOverlay } from './mobile-analysis-overlay'
 
 export function OverlayRenderer() {
   const overlay = useUiStore((state) => state.overlay)
@@ -65,6 +66,10 @@ export function OverlayRenderer() {
 
   if (overlay === 'setting-param-temperature') {
     return <SettingTemperatureOverlay onClose={closeOverlay} />
+  }
+
+  if (overlay === 'automatic-analysis') {
+    return <MobileAnalysisOverlay onClose={closeOverlay} />
   }
 
   if (overlay === 'share') {
