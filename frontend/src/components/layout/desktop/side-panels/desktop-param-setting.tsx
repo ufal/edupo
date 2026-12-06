@@ -15,6 +15,7 @@ type DesktopParamSettingProps = {
   children: ReactNode
   className?: string
   dimWhenUnset?: boolean
+  disabled?: boolean
 }
 
 export function DesktopParamSetting({
@@ -23,20 +24,42 @@ export function DesktopParamSetting({
   children,
   className,
   dimWhenUnset = true,
+  disabled = false,
 }: DesktopParamSettingProps) {
   const params = usePoemStore((state) => state.params)
   const unsetState = useDesktopSettingsUiStore((state) => state.unset)
-  const locked = getLockedParameterUnset(params, unsetState)[param] === true
+  const locked = disabled || getLockedParameterUnset(params, unsetState)[param] === true
   const unset = unsetState[param] || locked
   const setUnset = useDesktopSettingsUiStore(
     (state) => state.setUnset,
   )
 
+  function changeUnset(nextUnset: boolean) {
+    if (locked) return
+    setUnset(param, nextUnset)
+    useDesktopSettingsUiStore.getState().applyDependencyLocks(usePoemStore.getState().params)
+  }
+
+  function activate(target: EventTarget | null) {
+    if (locked || !useDesktopSettingsUiStore.getState().unset[param]) return
+    if (target instanceof Element && target.closest(':disabled, [aria-disabled="true"], [data-disabled]')) return
+    changeUnset(false)
+  }
+
   return (
     <div className={className}>
       <fieldset
-        disabled={unset}
-        inert={unset}
+        disabled={locked}
+        inert={locked}
+        onPointerDownCapture={(event) => {
+          if (event.button === 0) activate(event.target)
+        }}
+        onClickCapture={(event) => activate(event.target)}
+        onKeyDownCapture={(event) => {
+          if (event.key === 'Tab' || event.key === 'Escape' || event.key === 'Shift' || event.key === 'Control' || event.key === 'Alt' || event.key === 'Meta') return
+          activate(event.target)
+        }}
+        onChangeCapture={(event) => activate(event.target)}
         aria-label={label}
         className={[
           'm-0 min-w-0 border-0 p-0',
@@ -51,11 +74,7 @@ export function DesktopParamSetting({
           label={label}
           unset={unset}
           disabled={locked}
-          onUnsetChange={(nextUnset) => {
-            if (locked) return
-            setUnset(param, nextUnset)
-            useDesktopSettingsUiStore.getState().applyDependencyLocks(params)
-          }}
+          onUnsetChange={changeUnset}
         />
       )}
     </div>

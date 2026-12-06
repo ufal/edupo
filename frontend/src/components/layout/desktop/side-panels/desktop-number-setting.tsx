@@ -112,11 +112,10 @@ export function DesktopNumberSetting({
         step={step}
         value={[value ?? min]}
         empty={unset || typeof value !== 'number'}
-        disabled={unset}
         aria-label={label}
         onPointerDownCapture={() => {
           // I první kliknutí přesně na minimum musí zapsat hodnotu.
-          if (!unset && typeof value !== 'number') {
+          if (!useDesktopSettingsUiStore.getState().unset[param] && typeof value !== 'number') {
             saveValue(min)
           }
         }}
@@ -124,7 +123,7 @@ export function DesktopNumberSetting({
           const nextValue = values[0]
 
           if (
-            unset ||
+            useDesktopSettingsUiStore.getState().unset[param] ||
             typeof nextValue !== 'number' ||
             !isValid(nextValue)
           ) {

@@ -9,7 +9,7 @@ import { poemParamInfoTexts } from '@/config/poem-param-info-texts'
 import { MAX_MOTIFS } from '@/config/poem-param-title-motifs'
 import { MOOD_OPTIONS } from '@/config/poem-param-mood'
 import { DesktopSidePanelShell } from './desktop-side-panel-shell'
-import { DesktopUnsetToggle } from './../desktop-unset-toggle'
+import { DesktopParamSetting } from './desktop-param-setting'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { AppIcon } from '@/components/icons/app-icon'
 import type { PoemMood } from '@/types/poem'
@@ -38,18 +38,6 @@ export function DesktopTitleMotifsPanel({
   const mood = usePoemStore((state) => state.params.mood)
   const updateParams = usePoemStore((state) => state.updateParams)
 
-  const titleUnset = useDesktopSettingsUiStore(
-    (state) => state.unset.title,
-  )
-  const motifsUnset = useDesktopSettingsUiStore(
-    (state) => state.unset.motifs,
-  )
-  const moodUnset = useDesktopSettingsUiStore(
-    (state) => state.unset.mood,
-  )
-  const setUnset = useDesktopSettingsUiStore(
-    (state) => state.setUnset,
-  )
 
   const [motifInputs, setMotifInputs] = useState<string[]>(
     () => (motifs.length ? [...motifs] : ['']),
@@ -67,7 +55,7 @@ export function DesktopTitleMotifsPanel({
   }
 
   function addMotif() {
-    if (motifsUnset) return
+    if (useDesktopSettingsUiStore.getState().unset.motifs) return
 
     setMotifInputs((current) =>
       current.length < MAX_MOTIFS ? [...current, ''] : current,
@@ -75,7 +63,7 @@ export function DesktopTitleMotifsPanel({
   }
 
   function removeMotif(index: number) {
-    if (motifsUnset) return
+    if (useDesktopSettingsUiStore.getState().unset.motifs) return
 
     const remainingInputs = motifInputs.filter(
       (_, currentIndex) => currentIndex !== index,
@@ -109,23 +97,19 @@ export function DesktopTitleMotifsPanel({
           Název
         </label>
 
-        <Input
-          id={`${inputId}-title`}
-          type="text"
-          value={title}
-          disabled={titleUnset}
-          onChange={(event) =>
-            updateParams({ title: event.target.value })
-          }
-          placeholder="Název"
-          className={`mt-4 ${inputClassName}`}
-        />
+        <DesktopParamSetting param="title" label="Název">
+          <Input
+            id={`${inputId}-title`}
+            type="text"
+            value={title}
+            onChange={(event) =>
+              updateParams({ title: event.target.value })
+            }
+            placeholder="Název"
+            className={`mt-4 ${inputClassName}`}
+          />
 
-        <DesktopUnsetToggle
-          label="Název"
-          unset={titleUnset}
-          onUnsetChange={(unset) => setUnset('title', unset)}
-        />
+        </DesktopParamSetting>
       </section>
 
       <section className="mt-20">
@@ -133,79 +117,73 @@ export function DesktopTitleMotifsPanel({
           Motivy
         </h3>
 
-      <div className="mt-4 space-y-4">
-        {motifInputs.map((motif, index) => {
+        <DesktopParamSetting param="motifs" label="Motivy">
+          <div className="mt-4 space-y-4">
+            {motifInputs.map((motif, index) => {
 
-          const canAdd =
-            index === motifInputs.length - 1 &&
-            motifInputs.length < MAX_MOTIFS
+              const canAdd =
+                index === motifInputs.length - 1 &&
+                motifInputs.length < MAX_MOTIFS
 
-          const canRemove =
-            !canAdd &&
-            (motifInputs.length > 1 || motif.length > 0)
+              const canRemove =
+                !canAdd &&
+                (motifInputs.length > 1 || motif.length > 0)
 
-          const actionButtonClassName = [
-            'grid size-11 shrink-0 place-items-center',
-            'rounded-2xl bg-yellow-300 text-zinc-900',
-            'cursor-pointer',
-            'focus-visible:outline-none focus-visible:ring-2',
-            'focus-visible:ring-white',
-            'disabled:cursor-not-allowed',
-            'disabled:bg-purple-200/70',
-          ].join(' ')
+              const actionButtonClassName = [
+                'grid size-11 shrink-0 place-items-center',
+                'rounded-2xl bg-yellow-300 text-zinc-900',
+                'cursor-pointer',
+                'focus-visible:outline-none focus-visible:ring-2',
+                'focus-visible:ring-white',
+                'disabled:cursor-not-allowed',
+                'disabled:bg-purple-200/70',
+              ].join(' ')
 
-          return (
-            <div key={index} className="flex items-center gap-3">
-              <Input
-                type="text"
-                aria-label={`Motiv ${index + 1}`}
-                value={motif}
-                disabled={motifsUnset}
-                onChange={(event) =>
-                  updateMotif(index, event.target.value)
-                }
-                placeholder={
-                  motifInputs.length === 1
-                    ? 'Motivy'
-                    : `Motiv ${index + 1}`
-                }
-                className={`min-w-0 flex-1 ${inputClassName}`}
-              />
+              return (
+                <div key={index} className="flex items-center gap-3">
+                  <Input
+                    type="text"
+                    aria-label={`Motiv ${index + 1}`}
+                    value={motif}
+                    onChange={(event) =>
+                      updateMotif(index, event.target.value)
+                    }
+                    placeholder={
+                      motifInputs.length === 1
+                        ? 'Motivy'
+                        : `Motiv ${index + 1}`
+                    }
+                    className={`min-w-0 flex-1 ${inputClassName}`}
+                  />
 
-              {canRemove && (
-                <button
-                  type="button"
-                  aria-label={`Odstranit motiv ${index + 1}`}
-                  title="Odstranit motiv"
-                  disabled={motifsUnset}
-                  onClick={() => removeMotif(index)}
-                  className={actionButtonClassName}
-                >
-                  <AppIcon name="trash" size={18} />
-                </button>
-              )}
+                  {canRemove && (
+                    <button
+                      type="button"
+                      aria-label={`Odstranit motiv ${index + 1}`}
+                      title="Odstranit motiv"
+                      onClick={() => removeMotif(index)}
+                      className={actionButtonClassName}
+                    >
+                      <AppIcon name="trash" size={18} />
+                    </button>
+                  )}
 
-              {canAdd && (
-                <button
-                  type="button"
-                  aria-label="Přidat motiv"
-                  disabled={motifsUnset}
-                  onClick={addMotif}
-                  className={actionButtonClassName}
-                >
-                  <Plus size={18} strokeWidth={2.5} />
-                </button>
-              )}
-            </div>
-          )
-        })}
-      </div>
+                  {canAdd && (
+                    <button
+                      type="button"
+                      aria-label="Přidat motiv"
+                      onClick={addMotif}
+                      className={actionButtonClassName}
+                    >
+                      <Plus size={18} strokeWidth={2.5} />
+                    </button>
+                  )}
+                </div>
+              )
+            })}
+          </div>
 
-        <DesktopUnsetToggle
-          label="Motivy"
-          unset={motifsUnset}
-          onUnsetChange={(unset) => setUnset('motifs', unset)}
-        />
+        </DesktopParamSetting>
       </section>
 
       <section className="mt-20">
@@ -214,37 +192,27 @@ export function DesktopTitleMotifsPanel({
             Nálada
           </legend>
 
-          <RadioGroup
-            disabled={moodUnset}
-            value={mood ?? ''}
-            onValueChange={(value) =>
-              updateParams({ mood: value as PoemMood })
-            }
-            className="mt-4"
-          >
-            {MOOD_OPTIONS.map((option) => (
-              <label
-                key={option.value}
-                className={[
-                  'flex items-center gap-3 typo-body',
-                  moodUnset
-                    ? 'cursor-not-allowed text-purple-200/70'
-                    : 'cursor-pointer text-white',
-                ].join(' ')}
-              >
-                <RadioGroupItem value={option.value} />
+          <DesktopParamSetting param="mood" label="Nálada">
+            <RadioGroup
+              value={mood ?? ''}
+              onValueChange={(value) =>
+                updateParams({ mood: value as PoemMood })
+              }
+              className="mt-4"
+            >
+              {MOOD_OPTIONS.map((option) => (
+                <label
+                  key={option.value}
+                  className="flex items-center gap-3 typo-body cursor-pointer text-white"
+                >
+                  <RadioGroupItem value={option.value} />
 
-                {option.label}
-              </label>
-            ))}
-          </RadioGroup>
+                  {option.label}
+                </label>
+              ))}
+            </RadioGroup>
+          </DesktopParamSetting>
         </fieldset>
-
-        <DesktopUnsetToggle
-          label="Nálada"
-          unset={moodUnset}
-          onUnsetChange={(unset) => setUnset('mood', unset)}
-        />
       </section>
     </DesktopSidePanelShell>
   )

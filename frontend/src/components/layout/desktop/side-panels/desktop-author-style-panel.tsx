@@ -33,9 +33,6 @@ export function DesktopAuthorStylePanel({
   const authorUnset = useDesktopSettingsUiStore(
     (state) => state.unset.authorStyleId,
   )
-  const collectionUnset = useDesktopSettingsUiStore(
-    (state) => state.unset.collectionId,
-  )
 
   const collectionId = useDesktopSettingsUiStore(
     (state) => state.selectedCollectionId,
@@ -73,13 +70,12 @@ export function DesktopAuthorStylePanel({
           dimWhenUnset={false}
         >
           <SearchableSelect
-            className="mt-4"
+            className={authorUnset ? 'mt-4 opacity-50' : 'mt-4'}
             label="Autor"
             placeholder="Autor"
             searchPlaceholder="Hledat autora"
             value={authorId}
             options={authorOptions}
-            disabled={authorUnset}
             onChange={setSelectedAuthorStyleId}
           />
         </DesktopParamSetting>
@@ -94,7 +90,7 @@ export function DesktopAuthorStylePanel({
         <DesktopParamSetting
           param="collectionId"
           label="Sbírka"
-          dimWhenUnset={false}
+          disabled={!hasAvailableCollections}
         >
           <SearchableSelect
             className="mt-4"
@@ -103,7 +99,7 @@ export function DesktopAuthorStylePanel({
             searchPlaceholder="Hledat sbírku"
             value={collectionId}
             options={collectionOptions}
-            disabled={collectionUnset || !hasAvailableCollections}
+            disabled={!hasAvailableCollections}
             onChange={setSelectedCollectionId}
           />
         </DesktopParamSetting>

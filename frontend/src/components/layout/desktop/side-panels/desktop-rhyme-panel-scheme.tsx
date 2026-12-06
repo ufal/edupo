@@ -77,7 +77,7 @@ export function DesktopRhymeSchemePanel({
   }))
 
   function updateSlot(index: number, value: RhymeValue) {
-    if (rhymeUnset) return
+    if (useDesktopSettingsUiStore.getState().unset.rhymeScheme) return
 
     const nextValues = [...values]
     nextValues[index] = value
@@ -121,7 +121,7 @@ export function DesktopRhymeSchemePanel({
                   : value
               }
               allowEmptySelection
-              disabled={rhymeUnset || index >= verseCount}
+              disabled={index >= verseCount}
               isOpen={
                 !rhymeUnset &&
                 index < verseCount &&
@@ -147,7 +147,7 @@ export function DesktopRhymeSchemePanel({
           placeholder="Další oblíbená schémata"
           options={favoriteOptions}
           onChange={(scheme) => {
-            if (rhymeUnset) return
+            if (useDesktopSettingsUiStore.getState().unset.rhymeScheme) return
 
             updateParams({ rhymeScheme: scheme })
             setOpenSlotIndex(null)
