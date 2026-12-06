@@ -11,7 +11,7 @@ export function MobileGenerateButton() {
       type="button"
       aria-label="Generovat báseň"
       onClick={() => runGeneratePoemAction({ requireParams: true })}
-      className="flex h-14 w-14 items-center justify-center rounded-full bg-teal-700 text-white transition-transform active:scale-95"
+      className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-yellow-300 text-grey-900 transition-transform active:scale-95"
     >
       <AppIcon name="stars" size={44} />
     </button>

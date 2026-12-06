@@ -10,9 +10,9 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Hlavní mobilní navigace"
-      className="border-t border-yellow-300 bg-white px-8 py-3"
+      className="shrink-0 border-t border-yellow-200 bg-white px-[14%] py-[10px]"
     >
-      <div className="flex items-center justify-evenly">
+      <div className="grid grid-cols-3 items-center justify-items-center">
         <BottomNavItem
           icon="home"
           label="Dashboard"

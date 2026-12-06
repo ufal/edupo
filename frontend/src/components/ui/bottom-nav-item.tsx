@@ -37,16 +37,16 @@ export function BottomNavItem({
         className={cn(
           'flex items-center justify-center rounded-2xl transition-colors',
           isAction && 'h-14 w-14 bg-teal-700 text-white',
-          !isAction && 'h-10 w-10',
-          !isAction && active && 'bg-teal-100 text-teal-700',
+          !isAction && 'h-[37px] w-[37px]',
+          !isAction && active && 'bg-purple-100 text-purple-700',
           !isAction && !active && 'bg-transparent text-grey-500',
         )}
       >
-        <AppIcon name={icon} size={isAction ? 40 : 34} />
+        <AppIcon name={icon} size={isAction ? 40 : 37} />
       </span>
 
       {!isAction && (
-        <span className={cn('typo-detail', active ? 'text-teal-700' : 'text-grey-500')}>
+        <span className={cn('typo-detail', active ? 'text-purple-700' : 'text-grey-500')}>
           {label}
         </span>
       )}
