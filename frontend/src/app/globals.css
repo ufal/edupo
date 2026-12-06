@@ -236,3 +236,25 @@ body {
     transform: scale(1);
   }
 }
+
+@media (width < 1024px) {
+  .mobile-verse-textarea {
+    field-sizing: content;
+    min-height: 60px;
+  }
+
+  .mobile-verse-shimmer {
+    background: linear-gradient(100deg, #ae9ac5, var(--color-purple-200), var(--color-purple-300), #ae9ac5);
+    background-size: 200% 100%;
+    animation: mobile-verse-shimmer 2s ease-in-out infinite;
+  }
+}
+
+@keyframes mobile-verse-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-verse-shimmer { animation: none; }
+}

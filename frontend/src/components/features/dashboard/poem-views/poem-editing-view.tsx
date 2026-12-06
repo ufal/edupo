@@ -16,7 +16,6 @@ import {
 import { PoemHeader } from './poem-header'
 
 import {
-  PoemVerseRow,
   POEM_VERSES_CLASS,
   POEM_VERSE_CONTENT_CLASS,
 } from './poem-verse-row'
@@ -25,6 +24,7 @@ import {
   DndContext,
   closestCenter,
   MouseSensor,
+  TouchSensor,
   KeyboardSensor,
   useSensor,
   useSensors,
@@ -42,7 +42,6 @@ import { CSS } from '@dnd-kit/utilities'
 
 import type { ReactNode } from 'react'
 
-import Image from 'next/image'
 import { MAX_POEM_LINES } from '@/stores/poem-store'
 
 type SortableVerseRowProps = {
@@ -92,10 +91,10 @@ function SortableVerseRow({
           : 'relative'
       }
     >
-      <PoemVerseRow
-        stanzaStart={stanzaStart}
-        left={
-          <>
+      <div className={[
+        'grid min-w-0 grid-cols-[18px_minmax(0,1fr)_28px_28px] items-start gap-x-2 desktop:flex desktop:gap-2',
+        stanzaStart ? 'mt-[22px] desktop:mt-[14px]' : '',
+      ].join(' ')}>
             <button
               ref={setActivatorNodeRef}
               type="button"
@@ -105,9 +104,8 @@ function SortableVerseRow({
               {...attributes}
               {...listeners}
               className={[
-                'hidden desktop:grid',
-                'size-8 shrink-0 place-items-center',
-                'rounded-xl bg-grey-50 text-zinc-700',
+                'col-start-1 row-start-1 grid h-11 w-[18px] shrink-0 place-items-center desktop:size-8',
+                'rounded-xl text-zinc-700 desktop:bg-grey-50',
                 'cursor-grab active:cursor-grabbing',
                 'touch-none',
                 'disabled:cursor-not-allowed',
@@ -122,13 +120,16 @@ function SortableVerseRow({
               />
             </button>
 
-            {left}
-          </>
-        }
-        right={right}
-      >
-        {children}
-      </PoemVerseRow>
+        <div className="col-start-3 row-start-1 flex flex-col items-start gap-1 desktop:order-1 desktop:flex-row desktop:gap-2">
+          {left}
+        </div>
+        <div className="col-start-2 row-start-1 min-w-0 flex-1 desktop:order-2">
+          {children}
+        </div>
+        <div className="col-start-4 row-start-1 flex shrink-0 items-start desktop:order-3">
+          {right}
+        </div>
+      </div>
     </div>
   )
 }
@@ -178,6 +179,9 @@ export function PoemEditingView() {
         distance: 5,
       },
     }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 150, tolerance: 5 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -211,6 +215,24 @@ export function PoemEditingView() {
       )
     }
   }, [activeLineId])
+
+  useEffect(() => {
+    if (!activeLineId) return
+    const textarea = textareaRefs.current[activeLineId]
+    if (!textarea) return
+
+    const resize = () => {
+      textarea.style.height = ''
+      if (window.matchMedia('(max-width: 1023px)').matches && !window.CSS.supports('field-sizing', 'content')) {
+        textarea.style.height = 'auto'
+        textarea.style.height = `${Math.max(60, textarea.scrollHeight + 2)}px`
+      }
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [activeLineId, poem])
 
   if (!poem) return <PoemEmptyState />
 
@@ -274,11 +296,14 @@ export function PoemEditingView() {
   }
 
   const buttonCls =
-    'grid size-8 shrink-0 place-items-center rounded-xl cursor-pointer disabled:cursor-not-allowed'
+    'grid size-7 shrink-0 place-items-center rounded-[10px] desktop:size-8 desktop:rounded-xl cursor-pointer disabled:cursor-not-allowed'
+
+  const editingContentClass = `${POEM_VERSE_CONTENT_CLASS} max-desktop:min-h-[60px] max-desktop:px-[10px] max-desktop:py-[5px] max-desktop:!text-[14px] max-desktop:!leading-5`
 
   return (
-    <div className="flex w-full grow flex-col">
-      <PoemHeader poem={poem} />
+    <div className="flex w-full min-w-0 grow flex-col max-desktop:min-h-0">
+      <div className="min-w-0 max-desktop:min-h-0 max-desktop:flex-1 max-desktop:overflow-y-auto max-desktop:overscroll-contain">
+      <PoemHeader poem={poem} mobileReading />
 
 
       <DndContext
@@ -290,7 +315,7 @@ export function PoemEditingView() {
           items={lines.map((line) => line.id)}
           strategy={verticalListSortingStrategy}
         >
-          <div className={POEM_VERSES_CLASS}>
+          <div className={`${POEM_VERSES_CLASS} max-desktop:mt-6 max-desktop:gap-4`}>
             {lines.map((line) => {
 
               const isActive = activeLineId === line.id
@@ -381,7 +406,7 @@ export function PoemEditingView() {
                         buttonCls,
                         isRegenerating
                           ? 'bg-purple-400 text-white'
-                          : 'bg-yellow-400 text-zinc-900',
+                          : 'bg-yellow-300 text-zinc-900 desktop:bg-yellow-400',
                         'disabled:cursor-not-allowed',
                         !isRegenerating
                           ? 'disabled:opacity-40'
@@ -398,15 +423,16 @@ export function PoemEditingView() {
                       role="status"
                       aria-label="Probíhá regenerování verše"
                       className={[
-                        POEM_VERSE_CONTENT_CLASS,
+                        editingContentClass,
                         'flex w-full items-center',
                         'bg-purple-100',
                       ].join(' ')}
                     >
                       <div
                         aria-hidden="true"
-                        className="h-3 w-[72%] animate-pulse rounded-full bg-purple-300"
+                        className="hidden h-3 w-[72%] animate-pulse rounded-full bg-purple-300 desktop:block"
                       />
+                      <div aria-hidden="true" className="mobile-verse-shimmer h-11 w-full rounded-[10px] desktop:hidden" />
                     </div>
                   ) : isActive ? (
                     <textarea
@@ -440,7 +466,7 @@ export function PoemEditingView() {
                         }
                       }}
                       rows={1}
-                      className={`${POEM_VERSE_CONTENT_CLASS} block w-full resize-none appearance-none bg-white text-zinc-700 outline-none border-zinc-300`}
+                      className={`${editingContentClass} mobile-verse-textarea block w-full resize-none appearance-none bg-white text-zinc-700 outline-none border-zinc-300`}
                     />
                   ) : (
                     <button
@@ -448,12 +474,13 @@ export function PoemEditingView() {
                       onClick={() =>
                         setActiveLineId(line.id)
                       }
-                      className={`${POEM_VERSE_CONTENT_CLASS} flex w-full items-center bg-zinc-100 text-left text-zinc-700`}
+                      disabled={isAnyRegenerating}
+                      className={`${editingContentClass} flex w-full items-center bg-zinc-100 text-left text-zinc-700 max-desktop:items-start`}
                     >
-                      <SmartWrappedVerseText
-                        text={line.text}
-                        className="w-full"
-                      />
+                      <div className="w-full break-words desktop:hidden">{line.text}</div>
+                      <div className="hidden w-full desktop:block">
+                        <SmartWrappedVerseText text={line.text} className="w-full" />
+                      </div>
                     </button>
                   )}
                 </div>
@@ -464,7 +491,7 @@ export function PoemEditingView() {
         </SortableContext>
       </DndContext>
 
-      <div className="mt-6 flex w-full justify-center">
+      <div className="mt-6 flex w-full justify-center max-desktop:mt-3 max-desktop:pb-2">
         <button
           type="button"
           aria-label="Přidat verš"
@@ -475,8 +502,8 @@ export function PoemEditingView() {
             lines.length >= MAX_POEM_LINES
           }
           className={[
-            'grid size-9 place-items-center',
-            'rounded-xl bg-yellow-400',
+            'grid size-7 place-items-center desktop:size-9',
+            'rounded-[10px] bg-yellow-300 desktop:rounded-xl desktop:bg-yellow-400',
             'cursor-pointer text-zinc-900',
             'hover:bg-yellow-300',
             'disabled:cursor-not-allowed',
@@ -493,7 +520,9 @@ export function PoemEditingView() {
         </button>
       </div>
 
-      <PoemCardActions />
+      </div>
+
+      <PoemCardActions mobileReading />
     </div>
   )
 }
