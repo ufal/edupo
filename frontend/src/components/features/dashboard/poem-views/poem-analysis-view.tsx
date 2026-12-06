@@ -13,7 +13,7 @@ import { PoemHeader } from './poem-header'
 import {
   PoemVerseRow,
   POEM_VERSES_CLASS,
-  POEM_VERSE_CONTENT_CLASS,
+  READING_VERSE_CONTENT_CLASS,
 } from './poem-verse-row'
 
 const groupClasses: Record<
@@ -93,73 +93,88 @@ export function PoemAnalysisView() {
   )
 
   return (
-    <div className="flex w-full grow flex-col">
-      <PoemHeader poem={poem} />
+    <div className="flex w-full grow flex-col max-desktop:min-h-0">
+      <div className="min-w-0 max-desktop:min-h-0 max-desktop:flex-1 max-desktop:overflow-y-auto max-desktop:overscroll-contain">
+        <PoemHeader poem={poem} mobileReading />
 
-      {analysisStatus === 'loading' &&
-        hasMissingGroups && (
-          <p className="mt-3 typo-detail text-grey-600">
-            Analýza rýmového schématu se načítá…
-          </p>
-        )}
+        {analysisStatus === 'loading' &&
+          hasMissingGroups && (
+            <p className="mt-3 typo-detail text-grey-600">
+              Analýza rýmového schématu se načítá…
+            </p>
+          )}
 
-      {analysisStatus === 'error' &&
-        hasMissingGroups && (
-          <p className="mt-3 typo-detail text-grey-600">
-            {analysisError ??
-              'Analýzu rýmového schématu se nepodařilo načíst.'}
-          </p>
-        )}
+        {analysisStatus === 'error' &&
+          hasMissingGroups && (
+            <p className="mt-3 typo-detail text-grey-600">
+              {analysisError ??
+                'Analýzu rýmového schématu se nepodařilo načíst.'}
+            </p>
+          )}
 
-      <div className={POEM_VERSES_CLASS}>
-        {lines.map((line) => {
-          const group = line.group
-          const classes = group
-            ? getGroupClasses(group)
-            : pendingClasses
+        <div className={`${POEM_VERSES_CLASS} max-desktop:mt-6`}>
+          {lines.map((line) => {
+            const group = line.group
+            const classes = group
+              ? getGroupClasses(group)
+              : pendingClasses
 
-          return (
-            <PoemVerseRow
-              key={line.id}
-              stanzaStart={line.stanzaStart}
-              left={
-                <span
-                  className={[
-                    'grid size-8 shrink-0 place-items-center rounded-xl',
-                    'typo-detail font-semibold',
-                    classes.badge,
-                  ].join(' ')}
-                  aria-label={
-                    group
-                      ? `Rýmová skupina ${group}`
-                      : 'Rýmová skupina neurčena'
-                  }
-                >
-                  {group ?? '–'}
-                </span>
-              }
-            >
-              <div
-                className={`${POEM_VERSE_CONTENT_CLASS} ${classes.line}`}
-              >
-                {line.text.trim() ? (
-                  <SmartWrappedVerseText
-                    text={line.text}
-                    className="w-full"
-                  />
-                ) : (
+            return (
+              <PoemVerseRow
+                key={line.id}
+                stanzaStart={line.stanzaStart}
+                mobileReading
+                left={
                   <span
-                    aria-label="Prázdný verš"
-                    className="block w-full"
-                  />
-                )}
-              </div>
-            </PoemVerseRow>
-          )
-        })}
+                    className={[
+                      'grid size-[26px] shrink-0 place-items-center rounded-[10px] desktop:size-8 desktop:rounded-xl',
+                      'typo-detail font-semibold max-desktop:!text-[16px] max-desktop:!font-bold',
+                      classes.badge,
+                    ].join(' ')}
+                    aria-label={
+                      group
+                        ? `Rýmová skupina ${group}`
+                        : 'Rýmová skupina neurčena'
+                    }
+                  >
+                    {group ?? '–'}
+                  </span>
+                }
+              >
+                <div
+                  className={`${READING_VERSE_CONTENT_CLASS} ${classes.line}`}
+                >
+                  {line.text.trim() ? (
+                    <>
+                      <div className="w-full break-words desktop:hidden">{line.text}</div>
+                      <div className="hidden desktop:block">
+                        <SmartWrappedVerseText text={line.text} className="w-full" />
+                      </div>
+                    </>
+                  ) : (
+                    <span
+                      aria-label="Prázdný verš"
+                      className="block w-full"
+                    />
+                  )}
+                </div>
+              </PoemVerseRow>
+            )
+          })}
+        </div>
+
+        <div className="mt-[30px] flex justify-center pb-2 desktop:hidden">
+          <button
+            type="button"
+            disabled
+            className="h-[38px] w-[204px] max-w-full rounded-full bg-yellow-300 px-3 typo-small text-grey-700"
+          >
+            Automatická analýza
+          </button>
+        </div>
       </div>
 
-      <PoemCardActions />
+      <PoemCardActions mobileReading />
     </div>
   )
 }

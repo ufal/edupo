@@ -12,7 +12,7 @@ type DashboardCardProps = {
 
 export function DashboardCard({ mode }: DashboardCardProps) {
   return (
-    <Card className={`flex min-h-0 grow overscroll-contain rounded-3xl bg-white desktop:overflow-y-auto desktop:px-[40px] desktop:py-[38px] ${mode === 'reading' ? 'overflow-hidden px-[10px] pt-5 pb-0' : 'overflow-y-auto px-4 py-5'}`}>
+    <Card className={`flex min-h-0 grow overscroll-contain rounded-3xl bg-white desktop:overflow-y-auto desktop:px-[40px] desktop:py-[38px] ${mode !== 'editing' ? 'overflow-hidden px-[10px] pt-5 pb-0' : 'overflow-y-auto px-4 py-5'}`}>
       {mode === 'reading' && <PoemReadingView />}
       {mode === 'analysis' && <PoemAnalysisView />}
       {mode === 'editing' && <PoemEditingView />}
