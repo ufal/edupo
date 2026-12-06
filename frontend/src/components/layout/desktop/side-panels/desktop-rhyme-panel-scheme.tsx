@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useContext, useState } from 'react'
+import { MobileSettingsContext } from '@/components/features/settings/mobile-settings-context'
+import { SearchableSelect } from '@/components/ui/searchable-select'
 import { PlainSelect } from '@/components/ui/plain-select'
 import {
   RhymeSlotSelect,
@@ -26,6 +28,7 @@ type DesktopRhymeSchemePanelProps = {
 export function DesktopRhymeSchemePanel({
   onClose,
 }: DesktopRhymeSchemePanelProps) {
+  const mobile = useContext(MobileSettingsContext) !== null
   const storedVerseCount = usePoemStore(
     (state) => state.params.verseCount,
   )
@@ -111,7 +114,7 @@ export function DesktopRhymeSchemePanel({
           </p>
         </div>
 
-        <div className="mt-7 flex flex-wrap gap-x-4 gap-y-4">
+        <div className={mobile ? "mt-5 grid grid-cols-4 gap-x-1.5 gap-y-5" : "mt-7 flex flex-wrap gap-x-4 gap-y-4"}>
           {values.map((value, index) => (
             <RhymeSlotSelect
               key={index}
@@ -121,6 +124,7 @@ export function DesktopRhymeSchemePanel({
                   : value
               }
               allowEmptySelection
+              mobile={mobile}
               disabled={index >= verseCount}
               isOpen={
                 !rhymeUnset &&
@@ -135,6 +139,22 @@ export function DesktopRhymeSchemePanel({
           ))}
         </div>
 
+        {mobile ? (
+          <SearchableSelect
+            className="mt-14"
+            label="Další oblíbená schémata"
+            placeholder="Další oblíbená schémata"
+            searchPlaceholder="Další oblíbená schémata"
+            value={!rhymeUnset && rhymeScheme && favoriteSchemes.includes(rhymeScheme) ? rhymeScheme : undefined}
+            options={favoriteOptions}
+            disabled={!favoriteOptions.length}
+            onChange={(scheme) => {
+              if (useDesktopSettingsUiStore.getState().unset.rhymeScheme) return
+              updateParams({ rhymeScheme: scheme })
+              setOpenSlotIndex(null)
+            }}
+          />
+        ) : (
         <PlainSelect
           className="mt-14"
           value={
@@ -153,6 +173,7 @@ export function DesktopRhymeSchemePanel({
             setOpenSlotIndex(null)
           }}
         />
+        )}
       </DesktopParamSetting>
     </DesktopSidePanelShell>
   )

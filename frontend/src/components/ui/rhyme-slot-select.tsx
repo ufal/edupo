@@ -21,6 +21,7 @@ type RhymeSlotSelectProps = {
   disabled?: boolean
   isOpen: boolean
   allowEmptySelection?: boolean
+  mobile?: boolean
   onOpenChange: (open: boolean) => void
   onChange: (value: RhymeValue) => void
 }
@@ -30,6 +31,7 @@ export function RhymeSlotSelect({
   disabled,
   isOpen,
   allowEmptySelection = false,
+  mobile = false,
   onOpenChange,
   onChange,
 }: RhymeSlotSelectProps) {
@@ -38,7 +40,7 @@ export function RhymeSlotSelect({
       <button
         type="button"
         disabled
-        className="flex h-9 min-w-14 items-center justify-center rounded-full bg-grey-300 px-4 typo-small text-zinc-100"
+        className={cn("flex h-9 min-w-14 items-center justify-center rounded-full bg-grey-300 px-4 typo-small text-zinc-100", mobile && "h-8 w-full min-w-0 px-2")}
       >
         –
       </button>
@@ -52,7 +54,7 @@ export function RhymeSlotSelect({
           type="button"
           aria-label="Zavřít výběr"
           onClick={() => onOpenChange(false)}
-          className="fixed inset-0 z-80 bg-purple-500/75"
+          className={cn("fixed inset-0 z-80", mobile ? "bg-yellow-50/80" : "bg-purple-500/75")}
         />
       )}
 
@@ -63,6 +65,7 @@ export function RhymeSlotSelect({
           className={cn(
             'flex h-9 min-w-14 items-center justify-between gap-1 rounded-full px-3.5 typo-small',
             valueClasses[value],
+            mobile && 'h-8 w-full min-w-0 px-3',
           )}
         >
           {value}
@@ -70,7 +73,7 @@ export function RhymeSlotSelect({
         </button>
 
         {isOpen && (
-          <div className="absolute left-0 top-11 z-100 w-14.5 rounded-[20px] bg-white p-1 shadow-lg">
+          <div className={cn("absolute left-0 top-11 z-100 w-14.5 rounded-[20px] bg-white p-1 shadow-lg", mobile && "top-9 w-full min-w-[76px]")}>
             <div className="flex flex-col gap-1">
               {RHYME_VALUES.map((option) => (
                 <button

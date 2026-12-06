@@ -1,5 +1,7 @@
 'use client'
 
+import { useContext } from 'react'
+import { MobileSettingsContext } from '@/components/features/settings/mobile-settings-context'
 import { usePoemStore } from '@/stores/poem-store'
 import { useDesktopSettingsUiStore } from '@/stores/desktop-settings-ui-store'
 import { getAllAuthorStyles } from '@/services/author-styles-service'
@@ -23,6 +25,7 @@ const authorOptions = authors.map((author) => ({
 export function DesktopAuthorStylePanel({
   onClose,
 }: DesktopAuthorStylePanelProps) {
+  const mobile = useContext(MobileSettingsContext) !== null
   const authorId = usePoemStore(
     (state) => state.selectedAuthorStyleId,
   )
@@ -72,7 +75,7 @@ export function DesktopAuthorStylePanel({
           <SearchableSelect
             className={authorUnset ? 'mt-4 opacity-50' : 'mt-4'}
             label="Autor"
-            placeholder="Autor"
+            placeholder={mobile ? "Hledat autora" : "Autor"}
             searchPlaceholder="Hledat autora"
             value={authorId}
             options={authorOptions}
@@ -95,7 +98,7 @@ export function DesktopAuthorStylePanel({
           <SearchableSelect
             className="mt-4"
             label="Sbírka"
-            placeholder="Sbírka"
+            placeholder={mobile ? "Hledat sbírku" : "Sbírka"}
             searchPlaceholder="Hledat sbírku"
             value={collectionId}
             options={collectionOptions}

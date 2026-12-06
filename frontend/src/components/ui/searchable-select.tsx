@@ -2,10 +2,12 @@
 
 import {
   useEffect,
+  useContext,
   useRef,
   useState,
 } from 'react'
-import { ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Search, X } from 'lucide-react'
+import { MobileSettingsContext } from '@/components/features/settings/mobile-settings-context'
 import { cn } from '@/libs/utils'
 
 export type SearchableSelectOption = {
@@ -45,6 +47,7 @@ export function SearchableSelect({
   onChange,
   className,
 }: SearchableSelectProps) {
+  const mobile = useContext(MobileSettingsContext) !== null
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState('')
 
@@ -77,7 +80,7 @@ export function SearchableSelect({
 
   useEffect(() => {
     if (!isOpen) return
-    inputRef.current?.focus()
+    if (!mobile) inputRef.current?.focus()
   }, [isOpen])
 
   useEffect(() => {
@@ -145,8 +148,8 @@ export function SearchableSelect({
       className={className}
       onBlur={(event) => {
         if (
-          !event.relatedTarget ||
-          !event.currentTarget.contains(event.relatedTarget)
+          (!mobile && !event.relatedTarget) ||
+          (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
         ) {
           setIsOpen(false)
           setQuery('')
@@ -171,6 +174,7 @@ export function SearchableSelect({
           setIsOpen((open) => !open)
         }}
         className={cn(
+          mobile && 'mobile-settings-select-trigger',
           'flex h-11 w-full items-center justify-between gap-3',
           'rounded-full bg-white px-4 typo-body',
           'text-grey-900',
@@ -200,8 +204,17 @@ export function SearchableSelect({
         <div
           role="group"
           aria-label={label}
-          className="rounded-3xl bg-white p-3 text-grey-700"
+          className={mobile ? 'mobile-settings-picker absolute inset-0 z-50 flex flex-col bg-yellow-50 text-grey-700' : 'rounded-3xl bg-white p-3 text-grey-700'}
         >
+          {mobile && (
+            <header className="flex h-20 shrink-0 items-center justify-end bg-purple-700 px-5 text-white">
+              <button type="button" aria-label="Zavřít výběr" onClick={closeAndFocusTrigger} className="grid size-10 place-items-center">
+                <X size={20} strokeWidth={1.5} />
+              </button>
+            </header>
+          )}
+          <div className={mobile ? 'min-h-0 flex-1 overflow-y-auto p-5' : ''}>
+          <div className={mobile ? 'flex max-h-full flex-col rounded-3xl bg-white p-3' : ''}>
           <div className="flex items-center gap-2 border-b border-grey-100 px-2 pb-3">
             <Search
               size={18}
@@ -223,7 +236,7 @@ export function SearchableSelect({
             />
           </div>
 
-          <div ref={listRef} className="mt-2 max-h-72 overflow-y-auto">
+          <div ref={listRef} className={mobile ? "mt-2 min-h-0 max-h-[440px] overflow-y-auto" : "mt-2 max-h-72 overflow-y-auto"}>
             {Array.from(groups.entries()).map(
               ([group, groupOptions]) => (
                 <div key={group} className="mb-2 last:mb-0">
@@ -263,6 +276,8 @@ export function SearchableSelect({
                 Nic jsme nenašli.
               </p>
             )}
+          </div>
+          </div>
           </div>
         </div>
       )}
