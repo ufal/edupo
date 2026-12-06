@@ -171,6 +171,7 @@ const AUTHOR_STYLE_TO_BACKEND = {
   rudcenkova: 'Rudčenková, Kateřina',
   maly: 'Malý, Radek',
   borkovec: 'Borkovec, Petr',
+  borzic: 'Borzič, Adam',
   iljasenko: 'Iljašenko, Marie',
   tesnohlidek: 'Těsnohlídek, Jan',
   jirous: 'Jirous, Ivan Martin',

@@ -19,6 +19,12 @@
     "avatarSrc": "assets/authors/borkovec-gen.png"
   },
   {
+    "id": "borzic",
+    "label": "Adam Borzič",
+    "genitive": "Adama Borziče",
+    "avatarSrc": "assets/authors/borzic-gen.png"
+  },
+  {
     "id": "brezina",
     "label": "Otokar Březina",
     "genitive": "Otokara Březiny",
