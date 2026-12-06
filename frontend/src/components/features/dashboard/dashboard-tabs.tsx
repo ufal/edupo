@@ -10,7 +10,7 @@ const defaultClass = 'text-foreground cursor-pointer'
 
 export function DashboardTabs({ value, onChange }: DashboardTabsProps) {
   return (
-    <div className="flex gap-8 rounded-2xl bg-white p-4 typo-large desktop:px-[36px] desktop:py-[28px]">
+    <div className="flex h-[50px] shrink-0 items-center justify-evenly rounded-full bg-white px-3 typo-large desktop:h-auto desktop:justify-start desktop:gap-8 desktop:rounded-2xl desktop:px-[36px] desktop:py-[28px]">
       <button
         type="button"
         onClick={() => onChange('reading')}

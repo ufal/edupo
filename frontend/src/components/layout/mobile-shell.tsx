@@ -14,7 +14,7 @@ export function MobileShell({ type = 'with-bottom-nav', children }: MobileShellP
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div className="h-full overflow-y-auto">
-          <main className="flex flex-col min-h-full">
+          <main className="flex min-h-full flex-col [&:has(>[data-mobile-dashboard])]:h-full [&:has(>[data-mobile-dashboard])]:min-h-0">
             {children}
           </main>
         </div>
