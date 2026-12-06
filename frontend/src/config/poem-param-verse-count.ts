@@ -1,6 +1,6 @@
 export const MIN_VERSES = 2
 export const MAX_VERSES = 10
-export const VERSE_COUNT_STEP = 2
+export const VERSE_COUNT_STEP = 1
 export const DEFAULT_VERSE_COUNT = 6
 
 export function isValidVerseCount(value: number) {

@@ -18,28 +18,14 @@ import { Input } from '@/components/ui/input'
 import { usePoemStore } from '@/stores/poem-store'
 import { poemParamInfoTexts } from '@/config/poem-param-info-texts'
 
-const MIN_VERSES = 2
-const MAX_VERSES = 10
-const STEP = 2
-const DEFAULT_VERSES = 6
-
-function isValidVerseCount(value: number) {
-  return (
-    Number.isInteger(value) &&
-    value >= MIN_VERSES &&
-    value <= MAX_VERSES &&
-    (value - MIN_VERSES) % STEP === 0
-  )
-}
-
-function getRandomVerseCount() {
-  const allowedValues = Array.from(
-    { length: Math.floor((MAX_VERSES - MIN_VERSES) / STEP) + 1 },
-    (_, index) => MIN_VERSES + index * STEP,
-  )
-
-  return allowedValues[Math.floor(Math.random() * allowedValues.length)]
-}
+import {
+  MIN_VERSES,
+  MAX_VERSES,
+  VERSE_COUNT_STEP,
+  DEFAULT_VERSE_COUNT,
+  isValidVerseCount,
+  getRandomVerseCount,
+} from '@/config/poem-param-verse-count'
 
 export function SettingVerseCountOverlay({ onClose }: { onClose: () => void }) {
   const storedVerseCount = usePoemStore((state) => state.params.verseCount)
@@ -47,11 +33,11 @@ export function SettingVerseCountOverlay({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     if (typeof storedVerseCount !== 'number') {
-      updateParams({ verseCount: DEFAULT_VERSES })
+      updateParams({ verseCount: DEFAULT_VERSE_COUNT })
     }
   }, [storedVerseCount, updateParams])
 
-  const verseCount = storedVerseCount ?? DEFAULT_VERSES
+  const verseCount = storedVerseCount ?? DEFAULT_VERSE_COUNT
   const [inputValue, setInputValue] = useState(String(verseCount))
 
   useEffect(() => {
@@ -120,7 +106,7 @@ export function SettingVerseCountOverlay({ onClose }: { onClose: () => void }) {
           type="number"
           min={MIN_VERSES}
           max={MAX_VERSES}
-          step={STEP}
+          step={VERSE_COUNT_STEP}
           value={inputValue}
           className="flex-1"
           onChange={(event) => {
@@ -144,7 +130,7 @@ export function SettingVerseCountOverlay({ onClose }: { onClose: () => void }) {
           className="mt-4"
           min={MIN_VERSES}
           max={MAX_VERSES}
-          step={STEP}
+          step={VERSE_COUNT_STEP}
           value={[verseCount]}
           onValueChange={(value) => {
             updateParams({
