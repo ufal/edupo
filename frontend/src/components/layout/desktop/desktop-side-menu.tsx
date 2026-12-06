@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { EdupoLogo } from '@/components/brand/edupo-logo'
-import { AppIcon, type IconName } from '@/components/icons/app-icon'
+import { AppIcon } from '@/components/icons/app-icon'
 import { Button } from '@/components/ui/button'
 import { useGeneratePoemAction } from '@/hooks/use-generate-poem-action'
 import { getAuthorStyleById } from '@/services/author-styles-service'
@@ -11,181 +11,17 @@ import { useUiStore } from '@/stores/ui-store'
 import {
   useDesktopSettingsUiStore,
   type DesktopSettingId,
-  type DesktopUnsetParam,
 } from '@/stores/desktop-settings-ui-store'
-import type { PoemGenerationParams } from '@/types/poem'
 import type { DesktopSidePanel } from './desktop-side-panel-types'
-import authorCollections from '@/data/author-collections.json'
 import { usePoemModels } from '@/hooks/use-poem-models'
-import { getLockedParameterUnset } from '@/config/poem-param-dependencies'
-import { DEFAULT_TEMPERATURE } from '@/config/poem-param-temperature'
+import { poemSettings, type PoemSettingItem } from '@/config/poem-settings'
+import { getSettingValues } from '@/utils/poem-setting-values'
+import { resetGenerationSettings } from '@/services/reset-generation-settings'
 
 const base = process.env.NEXT_PUBLIC_LINK_BASE || '/'
 
-type DesktopMenuItem = {
-  id: DesktopSettingId
-  icon: IconName
-  label: string
-}
-
-const menuItems: DesktopMenuItem[] = [
-  {
-    id: 'author-style',
-    icon: 'feather',
-    label: 'Autorský styl',
-  },
-  {
-    id: 'title-motifs',
-    icon: 'book',
-    label: 'Název, motiv a nálada',
-  },
-  {
-    id: 'form',
-    icon: 'geometry',
-    label: 'Pevná forma',
-  },
-  {
-    id: 'verse-count',
-    icon: 'verseList',
-    label: 'Počet veršů a slok',
-  },
-  {
-    id: 'first-verse-length',
-    icon: 'ruler',
-    label: 'Délka prvního verše',
-  },
-  {
-    id: 'rhyme-scheme',
-    icon: 'verseGroups',
-    label: 'Rýmové schéma',
-  },
-  {
-    id: 'metrum',
-    icon: 'metrum',
-    label: 'Metrum',
-  },
-  {
-    id: 'temperature',
-    icon: 'thermometer',
-    label: 'AI model',
-  },
-]
-
-const formLabels = {
-  haiku: 'Haiku',
-  limerik: 'Limerik',
-  sonet: 'Sonet'
-} as const
-
-const metrumLabels = {
-  daktyl: 'Daktyl',
-  jamb: 'Jamb',
-  trochej: 'Trochej',
-  volný: 'Volný verš'
-} as const
-
-function getSettingValue(
-  id: DesktopSettingId,
-  params: PoemGenerationParams,
-  unset: Record<DesktopUnsetParam, boolean>,
-  authorLabel?: string,
-  collectionId?: string | null,
-  modelLabel?: string,
-): string {
-  switch (id) {
-    case 'author-style': {
-      const values: string[] = []
-
-      if (!unset.authorStyleId && authorLabel) {
-        values.push(authorLabel)
-      }
-
-      if (!unset.collectionId && collectionId) {
-        const collection = authorCollections.find(
-          (item) => item.id === collectionId,
-        )
-
-        if (collection) {
-          values.push(collection.label)
-        }
-      }
-
-      return values.join(' · ') || 'Nenastaveno'
-    }
-
-    case 'title-motifs': {
-      const values = [
-        !unset.title ? params.title?.trim() : undefined,
-
-        !unset.motifs
-          ? params.motifs
-              ?.map((motif) => motif.trim())
-              .filter(Boolean)
-              .join(', ')
-          : undefined,
-
-        !unset.mood ? params.mood : undefined,
-      ].filter(Boolean)
-
-      return values.join(' · ') || 'Nenastaveno'
-    }
-
-    case 'form':
-      return !unset.form && params.form
-        ? formLabels[params.form]
-        : 'Nenastaveno'
-
-    case 'verse-count': {
-      const values: string[] = []
-
-      if (
-        !unset.verseCount &&
-        typeof params.verseCount === 'number'
-      ) {
-        values.push(`Verše: ${params.verseCount}`)
-      }
-
-      if (
-        !unset.maxStrophes &&
-        typeof params.maxStrophes === 'number'
-      ) {
-        values.push(`Max. slok: ${params.maxStrophes}`)
-      }
-
-      return values.join(' · ') || 'Nenastaveno'
-    }
-
-    case 'first-verse-length':
-      return (
-        !unset.firstVerseLength &&
-        typeof params.firstVerseLength === 'number'
-      )
-        ? `Slabiky: ${params.firstVerseLength}`
-        : 'Nenastaveno'
-
-    case 'rhyme-scheme':
-      return !unset.rhymeScheme
-        ? params.rhymeScheme || 'Nenastaveno'
-        : 'Nenastaveno'
-
-    case 'metrum':
-      return !unset.metrum && params.metrum
-        ? metrumLabels[params.metrum]
-        : 'Nenastaveno'
-
-    case 'temperature': {
-      const values: string[] = []
-
-      values.push(modelLabel ?? 'Načítání modelů…')
-      values.push(`Temperature: ${(params.temperature ?? DEFAULT_TEMPERATURE).toFixed(1)}`)
-
-      return values.join(' · ') || 'Nenastaveno'
-    }
-  }
-}
-
 type DesktopSideMenuItemProps = {
-  item: DesktopMenuItem
+  item: PoemSettingItem
   value: string
   active: boolean
   visible: boolean
@@ -286,7 +122,6 @@ export function DesktopSideMenu({
   )
   const status = usePoemStore((state) => state.status)
 
-  const overlay = useUiStore((state) => state.overlay)
   const closeOverlay = useUiStore((state) => state.closeOverlay)
 
   const visibility = useDesktopSettingsUiStore(
@@ -309,18 +144,8 @@ export function DesktopSideMenu({
   }
 
   function handleResetSettings() {
-    usePoemStore.setState({
-      params: {},
-      mobileUnset: {},
-      selectedAuthorStyleId: null,
-    })
-
-    const desktopUi = useDesktopSettingsUiStore.getState()
-    desktopUi.resetVisibility()
-    desktopUi.resetUnset()
-    desktopUi.setSelectedCollectionId(null)
-
-    closeOverlay()
+    resetGenerationSettings()
+    useDesktopSettingsUiStore.getState().resetVisibility()
 
     if (activePanel) {
       onPanelToggle(activePanel)
@@ -351,18 +176,18 @@ export function DesktopSideMenu({
         aria-label="Nastavení básně"
         className="mt-14 flex flex-col"
       >
-        {menuItems.map((item) => (
+        {poemSettings.map((item) => (
           <DesktopSideMenuItem
             key={item.id}
             item={item}
-            value={getSettingValue(
+            value={getSettingValues(
               item.id,
               params,
-              { ...unset, ...getLockedParameterUnset(params, unset) },
+              unset,
               selectedAuthor?.label,
               selectedCollectionId,
               modelLabel,
-            )}
+            ).join(' · ') || 'Nenastaveno'}
             active={activePanel === item.id}
             visible={visibility[item.id]}
             onOpen={() => handleOpenSetting(item.id)}
