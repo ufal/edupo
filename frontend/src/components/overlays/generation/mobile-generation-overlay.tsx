@@ -6,7 +6,7 @@ export function MobileGenerationOverlay() {
   return (
     <MobileFullscreenOverlay>
       <div className="flex h-full flex-col">
-        <MobileHeader mode="compact-logo-only" />
+        <MobileHeader mode="logo-only" />
 
         <section className="flex min-h-0 grow flex-col items-center justify-center overflow-y-auto px-5 py-6 text-center">
           <div className="mb-[clamp(24px,8dvh,64px)] shrink-0 [&>svg]:h-[min(277px,35dvh)] [&>svg]:w-auto [&>svg]:max-w-full">
