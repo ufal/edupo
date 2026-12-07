@@ -17,7 +17,7 @@ export function getPoemLines(poem: Poem | null): PoemLine[] {
 
 export function PoemEmptyState() {
   return (
-    <div className="flex flex-col text-zinc-700">
+    <div className="flex min-w-0 flex-col text-zinc-700 max-desktop:px-[10px] max-desktop:pb-5 max-desktop:overflow-y-auto">
       <h2 className="text-zinc-700 typo-large desktop:!text-[20px] desktop:!font-[700]">
         Vytvořte si svou jedinečnou báseň
       </h2>
