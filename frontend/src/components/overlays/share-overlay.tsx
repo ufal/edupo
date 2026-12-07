@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { AppIcon } from '../icons/app-icon'
 import { ShellOverlay } from './shell-overlay'
-import { ShellControlPanel } from './shell-control-panel'
+import { X } from 'lucide-react'
 import { DesktopModalOverlay } from './desktop-modal-overlay'
 import { usePoemStore } from '@/stores/poem-store'
 
@@ -90,7 +90,7 @@ export function ShareOverlay({ onClose }: { onClose: () => void }) {
   }
 
   const content = (
-    <div className="flex flex-col items-center rounded-3xl bg-white px-6 py-8 desktop:w-[476px] desktop:px-10 desktop:py-[66px]">
+    <div className="flex flex-col items-center rounded-3xl bg-white px-6 py-[64px] desktop:w-[476px] desktop:px-10 desktop:py-[66px]">
       {loading && (
         <p className="text-grey-500">
           Připravuji báseň ke sdílení…
@@ -105,6 +105,7 @@ export function ShareOverlay({ onClose }: { onClose: () => void }) {
         <QRCodeSVG
           value={url}
           size={180}
+          className="max-desktop:size-[152px] max-w-full"
           bgColor="#ffffff"
           fgColor="#111827"
           level="M"
@@ -116,13 +117,13 @@ export function ShareOverlay({ onClose }: { onClose: () => void }) {
         variant="primary"
         size="md"
         disabled={!url}
-        className="mt-7 px-10 desktop:mt-[60px]"
+        className="mt-[60px] px-10 max-desktop:h-[34px] max-desktop:w-[185px] max-desktop:max-w-full max-desktop:px-2 desktop:mt-[60px]"
         onClick={copyUrl}
       >
         Zkopírovat odkaz
       </Button>
 
-      <div className="mt-7 flex items-center justify-center gap-10 desktop:mt-9">
+      <div className="mt-9 flex items-center justify-center gap-5 desktop:gap-10">
         <button
           type="button"
           onClick={shareFacebook}
@@ -162,14 +163,15 @@ export function ShareOverlay({ onClose }: { onClose: () => void }) {
   return (
     <>
       <div className="block desktop:hidden">
-        <ShellOverlay variant="menu" className="bg-yellow-50">
-          <ShellControlPanel
-            iconName="qr"
-            title="Sdílení básně"
-            onClose={onClose}
-          />
-
-          <div className="px-5 pt-9">{content}</div>
+        <ShellOverlay variant="menu" className="flex flex-col bg-yellow-50">
+          <header className="flex h-20 shrink-0 items-center justify-end bg-purple-700 px-5 text-white">
+            <button type="button" aria-label="Zavřít sdílení básně" onClick={onClose} className="grid size-10 place-items-center">
+              <X size={20} strokeWidth={1.5} />
+            </button>
+          </header>
+          <section aria-label="Sdílení básně" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
+            <div className="flex min-h-full flex-col justify-center">{content}</div>
+          </section>
         </ShellOverlay>
       </div>
 
