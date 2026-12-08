@@ -22,7 +22,8 @@ export function InfoContentSection({
 
   return (
     <section className="grid grid-cols-1 bg-yellow-50 text-foreground desktop:grid-cols-2">
-      {image && <div className={[
+      {image && (
+      <div className={[
         'relative min-w-0 desktop:min-h-[400px]',
         contain ? 'aspect-[256/130] bg-purple-50 desktop:aspect-auto' : 'aspect-[4/5] desktop:aspect-auto',
         imageSide === 'right' ? 'desktop:col-start-2 desktop:row-start-1' : 'desktop:col-start-1 desktop:row-start-1',
@@ -37,6 +38,7 @@ export function InfoContentSection({
           className={['absolute inset-0 h-full w-full', contain ? 'object-contain' : 'object-cover'].join(' ')}
         />
       </div>
+      )}
       <div className={[
         'flex min-w-0 flex-col justify-center gap-6 px-5 py-20 desktop:px-[12%] desktop:py-20',
         !image ? 'desktop:col-span-2 desktop:mx-auto desktop:w-full desktop:max-w-[1200px] desktop:!px-10' : imageSide === 'right' ? 'desktop:col-start-1 desktop:row-start-1' : 'desktop:col-start-2 desktop:row-start-1',
