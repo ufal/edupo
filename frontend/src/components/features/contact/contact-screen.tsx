@@ -1,25 +1,31 @@
-import MobilePageNavigationPanel from "@/components/layout/mobile/mobile-page-navigation-panel";
-import MobileTextHero from "@/components/layout/mobile/mobile-text-hero";
+import { InfoPageHero } from '@/components/features/info-pages/info-page-hero'
+import { InfoTextSection } from '@/components/features/info-pages/info-text-section'
 
 export function ContactScreen() {
-  const heroTitle = "Contact"
-  const heroDescription = "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text."
-  
   return (
-    <div className="flex flex-col grow">
-      <MobilePageNavigationPanel />
-      <MobileTextHero
-        title={heroTitle}
-        description={heroDescription}
+    <div className="flex grow flex-col bg-yellow-50">
+      <InfoPageHero
+        title="Kontakt"
+        description={
+          <p>
+            Pokud Vás zajímá něco k projektu, aplikaci, metodice pro učitele nebo interaktivní expozici, napište nám na e-mail{' '}
+            <a href="mailto:edupo@cunicz.onmicrosoft.com" className="break-all underline underline-offset-2">
+              edupo@cunicz.onmicrosoft.com
+            </a>
+          </p>
+        }
       />
-      <div className="flex flex-col typo-small gap-2 px-5 py-24">
+
+      <InfoTextSection title="Didaktikon">
         <p>
-          Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. It has survived not  only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum.
+          Interaktivní expozici Cesta básní najdete ve vzdělávacím centru Didaktikon, které se nachází v Kampusu Hybernská. Didaktikon je otevřen pro veřejnost každé pondělí a čtvrtek od 15:00 do 18:00. Případně je možné ho navštívit se školní třídou, v tom případě se podívejte na nabídku workshopů na webu Didaktikonu.
         </p>
-        <p>
-          Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. It has survived not  only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum.
-        </p>
-      </div>
+        <address className="not-italic">
+          Hybernská 4, Praha 1, 110 00
+          <br />
+          <a href="tel:+420771523973" className="underline underline-offset-2">771 523 973</a> (po–pá 9–15)
+        </address>
+      </InfoTextSection>
     </div>
   )
 }
