@@ -25,27 +25,35 @@ export function DesktopHeader({
   }
 
   return (
-    <header className="flex h-[86px] pb-6 shrink-0 items-end justify-end gap-12 px-10 typo-body text-zinc-900">
+    <header className="shrink-0">
+      <DesktopNavigation />
+    </header>
+  )
+}
+
+export function DesktopNavigation({ onDark = false }: { onDark?: boolean }) {
+  return (
+    <nav aria-label="Informační stránky" className={`flex h-[86px] pb-6 shrink-0 items-end justify-end gap-12 px-10 typo-body ${onDark ? "text-white" : "text-zinc-900"}`}>
       <Link
         href={`${base}about`}
-        className="transition-colors hover:text-purple-500"
+        className={onDark ? "transition-colors hover:underline focus-visible:underline" : "transition-colors hover:text-purple-500"}
       >
         O projektu EDUPO
       </Link>
 
       <Link
         href={`${base}materials`}
-        className="transition-colors hover:text-purple-500"
+        className={onDark ? "transition-colors hover:underline focus-visible:underline" : "transition-colors hover:text-purple-500"}
       >
         Materiály pro učitele
       </Link>
 
       <Link
         href={`${base}contact`}
-        className="transition-colors hover:text-purple-500"
+        className={onDark ? "transition-colors hover:underline focus-visible:underline" : "transition-colors hover:text-purple-500"}
       >
         Kontakt
       </Link>
-    </header>
+    </nav>
   )
 }
