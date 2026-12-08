@@ -1,9 +1,8 @@
-import type { RhymeValue } from '@/components/ui/rhyme-slot-select'
+export const RHYME_VALUES = ['A', 'B', 'C', 'D', 'E', 'X'] as const
+export type RhymeValue = (typeof RHYME_VALUES)[number]
 
 export const MAX_RHYME_SCHEME_VERSES = 10
 export const DEFAULT_RHYME_VALUE: RhymeValue = 'X'
-
-export const RHYME_VALUES: RhymeValue[] = ['A', 'B', 'C', 'X']
 
 export const FAVORITE_RHYME_SCHEMES = [
   'AABB',

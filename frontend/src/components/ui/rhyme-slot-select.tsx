@@ -3,15 +3,18 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '@/libs/utils'
 
-export type RhymeValue = 'A' | 'B' | 'C' | 'X'
-export type RhymeDisplayValue = RhymeValue | '-'
+import { RHYME_VALUES } from '@/config/poem-param-rhyme-scheme'
+import type { RhymeValue } from '@/config/poem-param-rhyme-scheme'
 
-const RHYME_VALUES: RhymeValue[] = ['A', 'B', 'C', 'X']
+export type { RhymeValue } from '@/config/poem-param-rhyme-scheme'
+export type RhymeDisplayValue = RhymeValue | '-'
 
 const valueClasses: Record<RhymeDisplayValue, string> = {
   A: 'bg-purple-100 text-zinc-900',
   B: 'bg-cyan-200 text-zinc-900',
   C: 'bg-teal-100 text-zinc-900',
+  D: 'bg-orange-100 text-zinc-900',
+  E: 'bg-indigo-200 text-zinc-900',
   X: 'bg-yellow-200 text-zinc-900',
   '-': 'bg-zinc-100 text-zinc-900',
 }
