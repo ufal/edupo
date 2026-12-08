@@ -79,12 +79,6 @@
     "avatarSrc": "assets/authors/hrabe-gen.png"
   },
   {
-    "id": "hruska",
-    "label": "Petr Hruška",
-    "genitive": "Petra Hrušky",
-    "avatarSrc": "assets/authors/hruska-gen.png"
-  },
-  {
     "id": "iljasenko",
     "label": "Marie Iljašenko",
     "genitive": "Marie Iljašenko",
@@ -145,12 +139,6 @@
     "avatarSrc": "assets/authors/seifert-gen.png"
   },
   {
-    "id": "spravcova",
-    "label": "Božena Správcová",
-    "genitive": "Boženy Správcové",
-    "avatarSrc": "assets/authors/spravcova-gen.png"
-  },
-  {
     "id": "stehlikova",
     "label": "Olga Stehlíková",
     "genitive": "Olgy Stehlíkové",
@@ -161,12 +149,6 @@
     "label": "Jan Těsnohlídek",
     "genitive": "Jana Těsnohlídka",
     "avatarSrc": "assets/authors/tesnohlidek-gen.png"
-  },
-  {
-    "id": "wernisch",
-    "label": "Ivan Wernisch",
-    "genitive": "Ivana Wernische",
-    "avatarSrc": "assets/authors/wernisch-gen.png"
   },
   {
     "id": "wolker",
