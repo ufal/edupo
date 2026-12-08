@@ -27,7 +27,7 @@ export function InfoPageLayout({ children }: { children: ReactNode }) {
       </div>
 
       <div className="fixed inset-0 hidden overflow-y-auto bg-yellow-50 text-foreground desktop:block">
-        <header className="flex h-[150px] items-center justify-between gap-8 bg-primary px-[50px] text-white">
+        <header className="flex h-[142px] items-center justify-between gap-8 bg-primary px-[50px] text-white">
           <Link href={`${base}dashboard`} aria-label="EduPo – dashboard" className="shrink-0">
             <EdupoLogo />
           </Link>
