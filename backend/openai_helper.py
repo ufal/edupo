@@ -30,10 +30,12 @@ def generate_with_openai(messages, model="gpt-4o-mini", max_tokens=500, temperat
     # OPENROUTER model name always has '/' in it
     use_or = '/' in model
 
-    # Gemini 3 Pro uses reasoning
+    # Gemini uses reasoning and has max temp = 2.0
     extra_body = {}
-    if 'gemini-3' in model:
+    if 'gemini' in model:
         extra_body = {"reasoning": {"enabled": True}}
+        if temperature > 2:
+            temperature = 2
 
     # OPENAI SETUP
     # path to file with authentication key
