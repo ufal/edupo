@@ -7,6 +7,33 @@ import unicodedata
 from pathlib import Path
 from collections import defaultdict
 
+
+from collections import Counter
+
+
+def print_error_patterns(errors):
+    print("\n" + "=" * 75)
+    print("ANALÝZA TYPŮ CHYB")
+    print("=" * 75)
+
+    for attr in ["metre", "rhyme", "syllables", "verses", "author"]:
+        patterns = Counter(
+            (error["expected"], error["actual"])
+            for error in errors
+            if error["attribute"] == attr
+        )
+
+        print(f"\nNejčastější záměny – {attr}:")
+
+        if not patterns:
+            print("  Žádné chyby.")
+            continue
+
+        for (expected, actual), count in patterns.most_common(10):
+            print(f"  {expected:<20} → {actual:<20} {count:>5}×")
+
+
+
 # Převod zkratek metra na názvy v JSON
 METRES = {
     "T": "trochej",
@@ -80,9 +107,13 @@ def extract_values(data):
 
 def compare(expected, actual, attribute):
     """Porovná očekávanou a skutečnou hodnotu."""
+
     if not expected:
         return None
 
+    # S0 znamená libovolný počet slabik
+    if attribute == "syllables" and str(expected) == "0":
+        return None
     if attribute == "metre":
         expected = METRES.get(expected, expected)
         return normalize(expected) == normalize(actual)
@@ -165,7 +196,7 @@ def main():
     overall = new_stats()
     by_model = new_stats()
     by_author = new_stats()
-
+    errors = []
     processed = 0
 
     for path in files:
@@ -176,7 +207,16 @@ def main():
                 data = json.load(f)
 
             actual = extract_values(data)
+            for attr in ATTRIBUTES:
+                result = compare(expected[attr], actual[attr], attr)
 
+                if result is False:
+                    errors.append({
+                        "file": path.name,
+                        "attribute": attr,
+                        "expected": expected[attr],
+                        "actual": actual[attr],
+                    })
             results = {
                 attr: compare(expected[attr], actual[attr], attr)
                 for attr in ATTRIBUTES
@@ -197,7 +237,7 @@ def main():
     print_stats("CELKOVÉ VÝSLEDKY", overall)
     print_stats("VÝSLEDKY PODLE MODELŮ", by_model)
     print_stats("VÝSLEDKY PODLE AUTORŮ", by_author)
-
+    print_error_patterns(errors)
 
 if __name__ == "__main__":
     main()
