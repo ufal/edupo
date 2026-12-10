@@ -111,9 +111,10 @@ def compare(expected, actual, attribute):
     if not expected:
         return None
 
-    # S0 znamená libovolný počet slabik
-    if attribute == "syllables" and str(expected) == "0":
+    # S0 a V0 znamená libovolný počet slabik / veršů
+    if attribute in ["syllables", "verses"] and str(expected) == "0":
         return None
+
     if attribute == "metre":
         expected = METRES.get(expected, expected)
         return normalize(expected) == normalize(actual)
@@ -178,6 +179,34 @@ def print_stats(title, stats):
             )
 
 
+def print_constraint_stats(stats):
+    print("\n" + "=" * 75)
+    print("CHYBOVOST PODLE POČTU ZADANÝCH PARAMETRŮ")
+    print("=" * 75)
+
+    print(
+        f"{'Parametry':>10}"
+        f"{'Soubory':>10}"
+        f"{'Chyby':>10}"
+        f"{'Kontroly':>12}"
+        f"{'Chybovost':>15}"
+    )
+
+    for n in sorted(stats):
+        files = stats[n]["files"]
+        errors = stats[n]["errors"]
+        checks = stats[n]["checks"]
+
+        error_rate = 100 * errors / checks if checks else 0
+
+        print(
+            f"{n:>10}"
+            f"{files:>10}"
+            f"{errors:>10}"
+            f"{checks:>12}"
+            f"{error_rate:>14.1f}%"
+        )
+
 def main():
     parser = argparse.ArgumentParser(
         description="Evaluace shody atributů básní s názvy souborů."
@@ -198,7 +227,9 @@ def main():
     by_author = new_stats()
     errors = []
     processed = 0
-
+    by_constraint_count = defaultdict(
+        lambda: {"files": 0, "checks": 0, "errors": 0}
+    )
     for path in files:
         try:
             expected = parse_filename(path)
@@ -222,6 +253,30 @@ def main():
                 for attr in ATTRIBUTES
             }
 
+            # Počet skutečně zadaných parametrů
+            n_params = sum(result is not None for result in results.values())
+
+            group = by_constraint_count[n_params]
+            group["files"] += 1
+            group["checks"] += n_params
+            group["errors"] += sum(result is False for result in results.values())
+
+            for attr, result in results.items():
+
+                if result is False:
+                    errors.append({
+                        "file": path.name,
+                        "attribute": attr,
+                        "expected": expected[attr],
+                        "actual": actual[attr],
+                    })
+
+                add_result(overall, "ALL", attr, result)
+                add_result(by_model, expected["model"], attr, result)
+                add_result(by_author, expected["author"], attr, result)
+
+            processed += 1
+
             for attr, result in results.items():
                 add_result(overall, "ALL", attr, result)
                 add_result(by_model, expected["model"], attr, result)
@@ -238,6 +293,7 @@ def main():
     print_stats("VÝSLEDKY PODLE MODELŮ", by_model)
     print_stats("VÝSLEDKY PODLE AUTORŮ", by_author)
     print_error_patterns(errors)
+    print_constraint_stats(by_constraint_count)
 
 if __name__ == "__main__":
     main()
