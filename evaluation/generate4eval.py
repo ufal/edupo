@@ -82,14 +82,17 @@ avg_measures = {'chatgpt_meaning': 0, 'rhyming_yes': 0, 'rhyming_no': 0, 'unknow
 
 
 
-for modelspec in [ 'new' ]: #'google/gemini-3.5-flash' ]:#, 'google/gemini-3.1-flash-lite', 'new' ]:
-    for syllables_count in [ 14, 15, 16, 17 ]:
-        for author in [ '', 'Neruda, Jan', 'Wolker, Jiří', 'Erben, Karel Jaromír', 'Seifert, Jaroslav' ]:
-            for verses_count in [ 4 ]:
-                for metre in [ "", "T", "J", "D", "N" ]:
-                    for rhyme_scheme in [ "", "AABB", "ABAB", "ABBA", "XAXA" ]:
-                        for form in [ "" ]: #['haiku', 'limerik', 'sonet']
-                            for mood in [ "" ]: #"veselá", "smutná" ]:
+for modelspec in [ 'new', 'google/gemini-3.5-flash', 'google/gemini-3.1-flash-lite' ]:
+    for syllables_count in [ 0 ]: #14, 15, 16, 17 ]:
+        #for author in [ '', 'Neruda, Jan', 'Wolker, Jiří', 'Erben, Karel Jaromír', 'Seifert, Jaroslav' ]:
+        for author in [ "", "Konstantin Biebl", "Egon Bondy", "Petr Borkovec", "Adam Borzič", "Otokar Březina", "Ivan Diviš", "Karel Jaromír Erben", "Viola Fischerová", "František Gellner", "Vítězslav Hálek",
+                        "Karel Hlaváček", "Vladimír Holan", "Václav Hrabě", "Marie Iljašenko", "Ivan Martin Jirous", "Jiří Karásek ze Lvovic", "J. H. Krchovský", "Karel Hynek Mácha", "Radek Malý", "Jan Neruda",
+                        "Vítězslav Nezval", "Bohuslav Reynek", "Jaroslav Seifert", "Olga Stehlíková", "Jan Těsnohlídek", "Jiří Wolker" ]:
+            for verses_count in [ 0 ]:
+                for metre in [ "" ]: #, "T", "J", "D", "N" ]:
+                    for rhyme_scheme in [ "" ]: #, "AABB", "ABAB", "ABBA", "XAXA" ]:
+                        for form in [ "", 'haiku', 'limerik', 'sonet']:
+                            for mood in [ "", "veselá", "smutná" ]:
                                 data = {
                                     'modelspec': modelspec, # 'google/gemini-3.1-flash-lite', #'google/gemini-3.5-flash', 'new']
                                     'syllables_count': syllables_count, #[1 - 20]
@@ -100,10 +103,10 @@ for modelspec in [ 'new' ]: #'google/gemini-3.5-flash' ]:#, 'google/gemini-3.1-f
                                     'form': form,
                                     'mood': mood
                                 }
-                        poem_counter += 1
-                        label = 'A-' + modelspec.split('-')[-1] + '-S' + str(syllables_count) + '-' + author.split(',')[0] + '-V' + str(verses_count) + '-' + metre + '-' + rhyme_scheme + '-' + form + '-' + mood
-                        filename = directory + '/' + label
-                        measures = generate_poem(data, filename)
+                                poem_counter += 1
+                                label = 'B-' + modelspec.split('-')[-1] + '-S' + str(syllables_count) + '-' + author.split(' ')[-1] + '-V' + str(verses_count) + '-' + metre + '-' + rhyme_scheme + '-' + form + '-' + mood
+                                filename = directory + '/' + label
+                                measures = generate_poem(data, filename)
                         #if measures.keys():
                         #    for m in ['chatgpt_meaning', 'unknown_words', 'time']:
                         #        avg_measures[m] += measures[m]
