@@ -28,14 +28,9 @@ export function buildGenerationParams(
     : undefined
 
   const activeCollection =
-    enabled('authorStyleId') &&
-    activeAuthorId &&
-    enabled('collectionId') &&
-    collectionId
+    enabled('collectionId') && collectionId
       ? approvedAuthorCollections.find(
-          (item) =>
-            item.id === collectionId &&
-            item.authorId === activeAuthorId,
+          (item) => item.id === collectionId,
         )
       : undefined
 
