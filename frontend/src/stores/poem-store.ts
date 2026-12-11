@@ -1179,15 +1179,6 @@ export const usePoemStore = create<PoemState>((set, get) => ({
   },
 
   setSelectedAuthorStyleId: (authorStyleId) => {
-    const previousAuthorStyleId = get().selectedAuthorStyleId
-
-    // Při změně autora zrušíme dosavadní výběr sbírky.
-    if (previousAuthorStyleId !== authorStyleId) {
-      useDesktopSettingsUiStore
-        .getState()
-        .setSelectedCollectionId(null)
-    }
-
     set((state) => ({
       selectedAuthorStyleId: authorStyleId,
       params: {
