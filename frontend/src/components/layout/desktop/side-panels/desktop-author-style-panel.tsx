@@ -22,6 +22,17 @@ const authorOptions = authors.map((author) => ({
   label: author.label,
 }))
 
+const authorLabels = new Map(
+  authors.map((author) => [author.id, author.label]),
+)
+
+// Sbírky jsou nezávislé na vybraném autorovi, ale zůstávají seskupené.
+const collectionOptions = approvedAuthorCollections.map((collection) => ({
+  value: collection.id,
+  label: collection.label,
+  group: authorLabels.get(collection.authorId) ?? '',
+}))
+
 export function DesktopAuthorStylePanel({
   onClose,
 }: DesktopAuthorStylePanelProps) {
@@ -44,17 +55,14 @@ export function DesktopAuthorStylePanel({
     (state) => state.setSelectedCollectionId,
   )
 
-  const collectionOptions = authorId
-    ? approvedAuthorCollections
-        .filter((collection) => collection.authorId === authorId)
-        .map((collection) => ({
-          value: collection.id,
-          label: collection.label,
-        }))
-    : []
+  const collectionUnset = useDesktopSettingsUiStore(
+    (state) => state.unset.collectionId,
+  )
 
-  const hasAvailableCollections =
-    !authorUnset && collectionOptions.length > 0
+  const initialScrollGroup =
+    !authorUnset && authorId
+      ? authorLabels.get(authorId)
+      : undefined
 
   return (
     <DesktopSidePanelShell
@@ -93,16 +101,16 @@ export function DesktopAuthorStylePanel({
         <DesktopParamSetting
           param="collectionId"
           label="Sbírka"
-          disabled={!hasAvailableCollections}
+          dimWhenUnset={false}
         >
           <SearchableSelect
-            className="mt-4"
+            className={collectionUnset ? 'mt-4 opacity-50' : 'mt-4'}
             label="Sbírka"
             placeholder={mobile ? "Hledat sbírku" : "Sbírka"}
             searchPlaceholder="Hledat sbírku"
             value={collectionId}
             options={collectionOptions}
-            disabled={!hasAvailableCollections}
+            initialScrollGroup={initialScrollGroup}
             onChange={setSelectedCollectionId}
           />
         </DesktopParamSetting>
