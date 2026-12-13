@@ -72,6 +72,73 @@ Shrnutí požadavků na aplikaci, tak jak byly v rámci projektu definovány did
 - **Úpravy.** U každého verše má být dostupný přepis, nové vygenerování a návrat k původnímu znění. Smazání verše má jít vrátit. Nový verš se má přidat na konec básně a odtud jej má jít přetáhnout na požadované místo.
 - **Obsah webu.** Sekce „O projektu“, „Materiály pro učitele“, metodika a kontakt mají být dostupné i z mobilu. Pedagogové mají mít možnost stáhnout metodiku a pracovní listy pro výuku na ZŠ a SŠ. Web má představit související aktivity včetně expozice Cesta básní a workshopů v Didaktikonu a uvést partnery i podporu TA ČR.
 
+## Architektura aplikace
+
+Plná aplikace EduPo (výsledek V14) je realizována jako webový frontend založený na technologiích Next.js, React a TypeScript. Architektura odděluje prezentační vrstvu, správu aplikačního stavu, aplikační logiku a komunikaci s backendovými službami. Samotné generování poezie, její automatická analýza a ukládání básnických textů jsou zajišťovány backendem projektu EduPo.
+
+```mermaid
+flowchart TD
+    subgraph FE["V14 – EduPo frontend"]
+        D["Desktopové rozhraní"] --> R["React komponenty · Next.js · Tailwind CSS"]
+        M["Mobilní rozhraní"] --> R
+        R --> S["Aplikační stav · Zustand"]
+        S --> L["Aplikační logika a datové typy · TypeScript"]
+        L --> A["API klient · HTTP požadavky a odpovědi"]
+    end
+    A <-->|REST API / HTTP| B
+    subgraph BE["V1 – EduPo backend"]
+        B["Backendové služby"]
+        B --> G["Generování"]
+        B --> N["Analýza"]
+        B --> U["Ukládání"]
+    end
+```
+
+*Zjednodušené schéma architektury plné aplikace EduPo.*
+
+### Uživatelské rozhraní a aplikační logika
+
+Uživatelské rozhraní je tvořeno modulárními React komponentami. Desktopová a mobilní varianta aplikace využívají společnou aplikační logiku a sdílené komponenty, přičemž jejich rozvržení a způsob interakce zohledňují specifika jednotlivých zařízení. Pro stylování a responzivní zobrazení je využíván Tailwind CSS.
+
+Správa aplikačního stavu je realizována pomocí knihovny Zustand. Jednotlivá úložiště spravují aktuální báseň, parametry generování, výsledky automatické analýzy, dostupné neuronové modely a stav uživatelského rozhraní. Oddělení aplikačního stavu od prezentačních komponent umožňuje sdílení funkcionalit mezi jednotlivými režimy aplikace a mezi desktopovým a mobilním rozhraním.
+
+### Datové struktury
+
+Základní datové struktury aplikace jsou definovány pomocí typů jazyka TypeScript v adresáři `src/types/`.
+
+| Datový typ | Účel |
+|---|---|
+| `Poem` | Reprezentace básně, jejího identifikátoru, textu, názvu, autora a doplňujících metadat. |
+| `PoemLine` | Reprezentace jednotlivého verše, jeho aktuálního a původního znění, příslušnosti k rýmové skupině a označení začátku sloky. |
+| `PoemGenerationParams` | Uživatelské parametry generování básně. |
+| `PoemMode` | Aktuální režim práce s básní: četba, analýza nebo editace. |
+| `AnalysisResponse` | Datová struktura odpovědi backendové služby pro automatickou analýzu básně. |
+
+Básnický text je reprezentován jak v podobě souvislého textového řetězce, tak prostřednictvím strukturované reprezentace jednotlivých veršů. Tato reprezentace umožňuje samostatnou editaci veršů, změnu jejich pořadí, obnovu původního znění a vizualizaci rýmových skupin při zachování členění básně do slok.
+
+### Komunikace s backendem
+
+Komunikace s backendovými službami probíhá prostřednictvím REST API. API klient je soustředěn v adresáři `src/services/api/`, který zajišťuje sestavování HTTP požadavků, zpracování odpovědí a základní ošetření komunikačních chyb. Základní adresa API je konfigurovatelná prostřednictvím proměnné prostředí `NEXT_PUBLIC_API_URL`.
+
+Parametry generování jsou před odesláním transformovány do formátu požadovaného backendem. Při sestavování požadavku jsou zohledňovány aktivní parametry, jejich vzájemné závislosti a omezení vyplývající ze zvolené básnické formy.
+
+Hlavní využívaná backendová rozhraní:
+
+| Endpoint | Účel |
+|---|---|
+| `/gen` | Generování básně podle zadaných parametrů. |
+| `/regen` | Opětovné generování jednotlivého verše. |
+| `/analyze` | Automatická analýza formálních vlastností básně. |
+| `/genmotives` | Identifikace motivů básnického textu. |
+| `/guessmood` | Určení nálady básně. |
+| `/input` | Uložení básnického textu. |
+| `/show` | Načtení básně podle jejího identifikátoru. |
+| `/get_models` | Získání seznamu dostupných neuronových modelů. |
+| `/gentts` | Generování namluvené podoby básně. |
+| `/add_like` | Zaznamenání pozitivního hodnocení básně. |
+
+Podrobná specifikace backendových rozhraní je uvedena v samostatné [dokumentaci REST API](../docs/api_doc.md).
+
 ## Orientace v kódu
 
 - [`src/app/`](src/app/) obsahuje stránky a jejich rozvržení. Mobilní nastavení je na `/settings`, hlavní práce s básní na `/dashboard`. Informační stránky jsou na `/about`, `/materials`, `/methodology` a `/contact`.
