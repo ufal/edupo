@@ -33,8 +33,8 @@ Spusťte `npm run dev` a otevřete `http://localhost:3000`. Pro produkční sest
 
 - **Generování** umožňuje nastavit obsah, formu a styl básně. Výsledek lze porovnat s ukázkou poezie nebo s novou básní vytvořenou po změně parametrů.
 - **Četba** zobrazuje text členěný na verše a sloky. Aplikace umožňuje báseň sdílet odkazem nebo QR kódem, přehrát její namluvenou verzi a označit ji jako oblíbenou.
-- **Analýza** zobrazuje automaticky odhadnuté vlastnosti básně. Například zjištěné metrum či rýmové schéma se může lišit od hodnot zadaných při generování.
-- **Úprava textu** umožňuje verš přepsat, znovu vygenerovat, přidat, smazat či přesunout. Výsledek lze uložit přes API a dále s ním pracovat.
+- **Analýza** zobrazuje identifikované motivy a náladu básně, počty veršů v jednotlivých slokách, délky veršů ve slabikách, rýmové schéma, podíl rýmujících se veršů, metrum, konzistenci metra a podíl slov mimo slovník. Formální a obsahová analýza využívají služby `/analyze`, `/genmotives` a `/guessmood`. Zjištěné vlastnosti se mohou lišit od hodnot zadaných při generování.
+- **Úprava textu** umožňuje ručně přepisovat jednotlivé verše, navrhovat jejich nové znění pomocí AI, obnovovat původní znění upraveného verše, přidávat a odstraňovat verše a měnit jejich pořadí. Přesouvání veršů podporuje ovládání myší, dotykem i klávesnicí. Nové verše lze přidávat, dokud báseň nedosáhne deseti veršů. Upravený text lze uložit prostřednictvím API a dále s ním pracovat.
 
 Odkaz `/dashboard?poemId=<ID>` načte uloženou báseň. Volitelný parametr `viewMode` určuje režim `reading` (četba), `analysis` (analýza) nebo `editing` (úprava textu).
 
@@ -45,24 +45,24 @@ Tabulka popisuje hodnoty nabízené plným frontendem. Názvy ve druhém sloupci
 | Volba v aplikaci | Parametr API | Povolené hodnoty a vazby |
 | --- | --- | --- |
 | Autorský styl | `author` | Jeden autor z [nabídky autorských stylů](src/data/author-styles.json). API dostává jméno ve formátu „příjmení, jméno“. |
-| Sbírka | `collection_style` | Na desktopu lze vybrat identifikátor ze [schválených sbírek](src/config/approved-author-collections.ts) zvoleného autora. |
+| Sbírka | `collection_style` | Identifikátor ze seznamu [schválených básnických sbírek](src/config/approved-author-collections.ts). Sbírky jsou v nabídce seskupeny podle autorů, jejich výběr je však nezávislý na zvoleném autorském stylu. |
 | Název | `title` | Volný text. |
 | Motivy | `motives` | Až pět volně zadaných motivů. API dostává motivy oddělené novým řádkem. |
 | Nálada | `mood` | `veselá`, `smutná`. |
 | Pevná forma | `form` | Haiku (`haiku`), limerik (`limerik`), sonet (`sonet`). |
-| Počet veršů ve sloce | `verses_count` | 2, 4, 6, 8 nebo 10. Předvyplněná hodnota je 6. |
+| Počet veršů ve sloce | `verses_count` | Celé číslo 2–10. Předvyplněná hodnota je 6. |
 | Maximální počet slok | `max_strophes` | Celé číslo 1–5. Předvyplněná hodnota je 1. |
 | Délka prvního verše | `syllables_count` | Celé číslo 1–20 slabik. Předvyplněná hodnota je 16. |
-| Rýmové schéma | `rhyme_scheme` | Jeden znak na verš, nejvýše 10 znaků. Stejná písmena `A`, `B`, `C` označují verše, které se mají rýmovat. `X` znamená verš bez rýmu. |
+| Rýmové schéma | `rhyme_scheme` | Jeden znak na verš, nejvýše 10 znaků. Stejná písmena `A`, `B`, `C`, `D`, `E` označují verše, které se mají rýmovat. `X` znamená verš bez rýmu. Nastavení je dostupné pouze při aktivním parametru počtu veršů a bez zvolené pevné básnické formy. |
 | Metrum | `metre` | Daktyl (`D`), jamb (`J`), trochej (`T`), volný verš (`N`). |
 | AI model | `modelspec` | Nabídku vrací `GET /get_models`. Rozhraní zobrazuje `human_readable_identifier` a odesílá `generic_identifier`. Výchozí model určuje příznak `default`. |
 | Teplota | `temperature` | 0,1–3,0 po 0,1. Povinný parametr, výchozí hodnota je 1,0. Vyšší teplota podporuje pestřejší výběr slov. |
 
-Editor nabízí oblíbená schémata podle délky sloky. Pro čtyři verše jsou to `AABB`, `ABAB`, `ABBA`, `XAXA`, `AAXX`, `XXXX`, pro šest veršů `AABBCC`, `ABABCC`, `ABABXX`, `XXXXXX`. Výchozí schéma vyplňuje všechny pozice znakem `X`. Při zvolené pevné formě sestavení běžného požadavku vynechá rýmové schéma. Přepínače „Nenastavit“ na desktopu vyřazují volitelné hodnoty z požadavku. Předvyplněné hodnoty v tabulce popisují návrhy v ovládacích prvcích.
+Editor nabízí oblíbená schémata podle délky sloky. Pro čtyři verše jsou to `AABB`, `ABAB`, `ABBA`, `XAXA`, `AAXX`, `XXXX`, pro šest veršů `AABBCC`, `ABABCC`, `ABABXX`, `XXXXXX`. Výchozí schéma vyplňuje všechny pozice znakem `X`. Při výběru pevné básnické formy jsou deaktivovány samostatné parametry počtu veršů, maximálního počtu slok a rýmového schématu. Při výběru haiku je navíc deaktivováno nastavení délky prvního verše. Deaktivované parametry nejsou součástí požadavku na generování. Desktopové a mobilní rozhraní využívají společné komponenty pro nastavování parametrů generování a sdílený aplikační stav. Přepínače „Nenastavit“ umožňují vyřadit jednotlivé volitelné parametry z požadavku na generování. Předvyplněné hodnoty v tabulce popisují návrhy v ovládacích prvcích.
 
 ## Požadavky na aplikaci
 
-Shrnutí požadavků na aplikaci, tak jak byly v rámci projektu definovány didaktiky a versology.
+Shrnutí požadavků na aplikaci, tak jak byly v rámci projektu definovány didaktiky a versology. Jde o východiska návrhu; případné změny požadavků a odlišnosti výsledné implementace jsou uvedeny v kapitolách Práce s básní a Parametry generování.
 
 - **Výuka a rozvržení.** Na počítači má být vlevo nastavení, uprostřed báseň a vpravo panel „Automatická analýza“, který se otevře v režimu Analýza. Ovládací prvek s ikonou oka má umožnit skrýt nastavení před třídou. Výsledky analýzy má jít při společném rozboru odkrývat postupně. Báseň má mít výrazný název, čitelný text, viditelné mezery mezi slokami a záhlaví s údajem o autorském vzoru nebo symbolem generování.
 - **Mobil a projekce.** Na telefonu má být nastavení dostupné hned při vstupu a jeho potvrzení má být zřetelné. I při zalomení dlouhého verše má být jasné, kde začíná další verš. Na malém nebo nízkém displeji a při projekci se zvětšením 150–200 % mají zůstat ovládací prvky dosažitelné, včetně tlačítka generování.
