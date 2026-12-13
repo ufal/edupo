@@ -145,4 +145,19 @@ Podrobná specifikace backendových rozhraní je uvedena v samostatné [dokument
 - [`src/config/`](src/config/) a [`src/data/`](src/data/) obsahují limity a volby parametrů, autory, sbírky a ukázky.
 - [`src/stores/`](src/stores/) spravuje stav básně, nastavení a modelů. [Sestavení parametrů](src/services/poem-generation-params.ts) a [klient EduPo API](src/services/api/edupo-api.ts) převádějí stav rozhraní na požadavky backendu. Úpravy používají `/input` a `/regen`, načtení uložené básně používá `/show`.
 
+## Licence a veřejná dostupnost
+
+Plná vzdělávací aplikace EduPo je softwarovým výsledkem V14 projektu TQ01000153 „Generování české poezie v edukačním a multimediálním prostředí (EduPo)“.
+
+Aplikace je veřejně dostupná prostřednictvím webového prohlížeče na adrese [https://edupo.cz/](https://edupo.cz/).
+
+Zdrojové kódy aplikace a související technická dokumentace jsou veřejně dostupné v repozitáři GitHub:
+
+- [Repozitář projektu EduPo](https://github.com/ufal/edupo)
+- [Zdrojové kódy plné aplikace](https://github.com/ufal/edupo/tree/main/frontend)
+
+Zdrojové kódy aplikace jsou poskytovány pod licencí MIT, která umožňuje jejich používání, kopírování, úpravy a další šíření za podmínek uvedených v licenčním textu.
+
+Úplné znění licence je dostupné v souboru [LICENSE](../LICENSE).
+
 Projekt TQ01000153 „Generování české poezie v edukačním a multimediálním prostředí (EduPo)“ je spolufinancován se státní podporou Technologické agentury ČR v rámci Programu SIGMA DC3.
