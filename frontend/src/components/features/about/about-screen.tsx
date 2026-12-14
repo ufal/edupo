@@ -39,6 +39,7 @@ export function AboutScreen() {
 
       <InfoContentSection image={{ src: `${assets}poetpet.webp`, alt: 'Interaktivní kiosek PoetPet', width: 1600, height: 1045 }}>
         <p>Kiosek <strong>PoetPet</strong> provede hráče krok po kroku básnickou minihrou, kdy si nejprve poskládají vlastního básnického avatara, malou příšerku z různých částí podle své fantazie a pak se s ní vydají skákat vzhůru po verších básně, kterou model EduPo vytváří přímo pro ně. Cestou musí zůstat ve střehu a vybírat, který rým má báseň dál nést. Odměnou je výtisk básně, kterou s pomocí umělé inteligence sami stvořili. PoetPet je dílem studentů a studentek digitálního umění z VŠVU v Bratislavě (Marty Müller, Natália Barnová, Jakub Cingeľ).</p>
+        <p className="mt-8">Při vývoji softwaru, který pohání všechny zmíněné aplikace, jsme dbali na citlivé zacházení s použitými daty. Jazykové modely byly pro aplikaci EduPo trénovány tak, aby nedocházelo k předávání textů technologickým firmám. Použity byly lokální modely na serverech MatFyzu v kombinaci s komerčními, ovšem se zákazem ukládání dat a s aplikací metody few-shot prompting, která pracuje jen s ukázkami, ne s celými díly. Od žijících autorů jsme získali svolení k tomu, aby aplikace mohla nabízet též imitaci jejich básnického stylu.</p>
       </InfoContentSection>
 
       <InfoTextSection>
